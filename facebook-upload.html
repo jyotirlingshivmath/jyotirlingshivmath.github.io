@@ -1,44 +1,620 @@
+
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Jyotirling Shivmath — Facebook Publisher</title>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jyotirling Shivmath — Facebook Reels Upload Planner</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--muted:#9aabc2;--gold:#e8b85b;--white:#f7f8fb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1b2d49 0,transparent 36%),var(--bg);color:var(--white);font:16px/1.55 system-ui,sans-serif}header{padding:24px clamp(18px,5vw,60px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px}.om{width:44px;height:44px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-size:24px}h1{font-size:22px;margin:0}header p{margin:2px 0;color:var(--muted);font-size:13px}.pill{margin-left:auto;border:1px solid var(--line);padding:6px 11px;border-radius:30px;font-size:12px;color:#c8d4e5}main{max-width:1100px;margin:38px auto;padding:0 18px}.panel{background:linear-gradient(145deg,#15233a,#101a2b);border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0}.login{max-width:650px;margin:40px auto}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}h2{font-size:30px;margin:7px 0}h3{margin:0 0 10px;font-size:21px}.muted{color:var(--muted);font-size:14px}.top,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.toolbar{background:#111c2d;border:1px solid var(--line);border-radius:14px;padding:14px;margin:20px 0}button{background:#b7832f;color:#101827;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}button.secondary{background:#263650;color:#e8edf6}button:disabled{opacity:.55;cursor:wait}input,select,textarea{background:#0b1423;border:1px solid #40516b;border-radius:9px;color:white;padding:11px;font:inherit}.login input{display:block;width:100%;margin:10px 0 14px}.remember{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}.platforms{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.platform{border-radius:999px;padding:9px 14px;background:#1c4b3b;color:#fff;border:1px solid #477b68;font-size:14px}.platform.planned{background:#172235;color:#91a0b5;border-color:#34445d}.packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:16px}.package{display:grid;gap:8px;background:#101b2d;border:1px solid #2b3c56;border-radius:12px;padding:14px}.package strong{font-size:19px;color:#f0c56b}.tag{display:inline-block;width:max-content;background:#263650;border-radius:20px;padding:4px 9px;font-size:12px}.summary{color:#f0c56b;font-weight:700}.notice{border-left:3px solid var(--gold);padding:10px 14px;background:#111c2d;color:#e7d4ad;border-radius:4px}.preview-box{display:grid;gap:9px;margin-top:12px;padding:12px;border:1px solid #40516b;border-radius:10px;background:#0b1423}.preview-box video{width:100%;max-height:420px;background:#000;border-radius:8px}.preview-box textarea{min-height:120px;width:100%}.preview-box input{width:100%}.status{white-space:pre-wrap;overflow-wrap:anywhere}.queue-row{padding:12px;border:1px solid #34445d;border-radius:10px;margin:8px 0;background:#0e1929}.queue-row strong{color:#f0c56b}footer{border-top:1px solid var(--line);margin:55px auto 0;padding:20px;max-width:1100px;color:#8293aa;font-size:13px}@media(max-width:700px){h2{font-size:25px}.toolbar>*{max-width:100%}}
-</style></head>
-<body><header><div class="om">ॐ</div><div><h1>Jyotirling Shivmath</h1><p>Facebook Reels Publisher · GitHub Actions</p></div><span class="pill">GitHub-hosted workflow</span></header>
-<main>
-<section id="login" class="panel login"><div class="eyebrow">GitHub connection</div><h2>Connect your GitHub</h2><p class="muted">GitHub Fine-grained Personal Access Token दर्ज करें। Token केवल आपके browser में रहेगा; Facebook Page Token यहाँ नहीं डालना है।</p><form id="connectForm"><label for="ghToken">GitHub Token</label><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." required><label class="remember"><input id="showToken" type="checkbox"> Token दिखाएँ</label><label class="remember"><input id="rememberToken" type="checkbox"> इस browser में Token याद रखें</label><button type="submit">Connect GitHub</button></form><p id="loginMsg" class="muted status" role="status"></p><p class="notice">Token permission: Fine-grained PAT में केवल Dashboard repository चुनें और Contents: Read and write तथा Actions: Read and write दें। Source Live repository सार्वजनिक है, इसलिए अभी उसके लिए अतिरिक्त access नहीं चाहिए। Facebook Page Access Token यहाँ कभी न डालें। Token browser storage में plain form में रहता है; साझा कंप्यूटर पर “Token याद रखें” न चुनें और काम के बाद Disconnect करें।</p></section>
-<section id="app" hidden><div class="top"><div><div class="eyebrow">Approval-first publishing</div><h2>Facebook Reels Workspace</h2><p class="muted">Friday Release से Short चुनें, preview देखें, caption और समय तय करें। Final approval के बाद ही GitHub Queue में जाएगा।</p></div><button id="disconnect" class="secondary" type="button">Disconnect</button></div>
-<nav class="platforms"><span class="platform">Facebook · Active</span><span class="platform planned">YouTube · Future option</span><span class="platform planned">Rumble · Future option</span><span class="platform planned">Other platforms · Future option</span></nav>
-<section class="panel"><div class="eyebrow">Source: Live repository</div><h3>Friday Release Shorts</h3><div class="toolbar"><label for="releaseSelect">Release</label><select id="releaseSelect"><option value="">Loading…</option></select><button id="refreshReleases" class="secondary" type="button">Refresh Releases</button><button id="loadPackages" type="button">Load Shorts</button></div><p id="releaseStatus" class="muted status" role="status">GitHub से Releases लोड हो रही हैं…</p><div id="releaseSummary" class="summary"></div><div id="releasePackages" class="packages"></div></section>
-<section class="panel"><div class="eyebrow">Publishing queue</div><h3>Facebook Queue & History</h3><div class="toolbar"><button id="refreshQueue" type="button">Refresh Queue</button><span id="queueStatus" class="muted status"></span></div><div id="queueItems"></div></section>
-<section class="panel"><div class="eyebrow">One-time GitHub setup</div><h3>Facebook credentials are stored in GitHub Secrets</h3><p class="muted">Dashboard में Facebook token नहीं रखा जाता। Repository Settings → Secrets and variables → Actions में ये Secrets जोड़ने होंगे:</p><ul class="muted"><li><code>FACEBOOK_PAGE_ACCESS_TOKEN</code> — आपका Page Access Token</li><li><code>FACEBOOK_PAGE_ID</code> — 220330131330351</li><li><code>SOURCE_REPOSITORY_TOKEN</code> — Live repository पर Contents: Read वाला token (उसी Fine-grained token का उपयोग कर सकते हैं)</li></ul><p class="notice">Queue में Short तभी जाएगा जब आप “Approve & Add to Facebook Queue” दबाएँगे। GitHub Actions Scheduler हर 5 मिनट पर Queue देखता है। Approve के समय तत्काल trigger के लिए Token में Actions: Read and write भी आवश्यक है। यह स्क्रीन स्वयं कोई वीडियो प्रकाशित नहीं करती।</p></section>
-</section></main><footer>Jyotirling Shivmath · GitHub Pages + GitHub Actions · Facebook Page Reels</footer>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:980px;margin:24px auto;padding:0 14px;color:#222;background:#f7f6f1}
+h1{font-size:25px;margin:8px 0 14px}
+.note{background:#fff4d6;border:1px solid #ead9a5;padding:13px;border-radius:10px}
+.panel,.short{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block}
+input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%}
+input[type=password],select,input[type=datetime-local]{width:100%;margin-top:5px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+button{background:#174d3d;color:#fff;border:0;cursor:pointer;margin:5px 5px 5px 0}
+button.secondary{background:#555}
+button:disabled{opacity:.55;cursor:wait}
+.muted{color:#666;font-size:13px}
+.short{display:grid;grid-template-columns:45px minmax(100px,.7fr) minmax(220px,1.2fr) minmax(160px,.8fr);gap:10px;align-items:center}
+.short input[type=checkbox]{width:20px;height:20px}
+.short .filename{overflow-wrap:anywhere}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3f0;border-radius:8px;padding:12px;min-height:44px}
+.status.error{background:#fff0ee;color:#8b2118}
+.status.ok{background:#eaf6ed;color:#185b2a}
+.count{font-weight:600}
+.small{font-size:12px}
+@media(max-width:700px){
+.grid{grid-template-columns:1fr}
+.short{grid-template-columns:32px 1fr}
+.short .date,.short .filename{grid-column:2}
+.short .filename{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<h1>Jyotirling Shivmath — Facebook Reels Upload Planner</h1>
+
+<p class="note">
+<b>यह Facebook Reels Upload Planner है।</b>
+यह Shorts Creator से अलग है और वीडियो नहीं बनाता।
+यह GitHub Release में मौजूद individual Short ZIP packages की सूची दिखाता है।
+चुने हुए Shorts Facebook Queue में सेव होंगे।
+GitHub Actions Scheduler उन्हें Facebook Page पर प्रकाशित करेगा।
+आप तुरंत प्रकाशन या भविष्य की तारीख/समय चुन सकते हैं।
+</p>
+
+<section class="panel">
+<h3>1. GitHub कनेक्शन</h3>
+
+<div class="grid">
+<label>GitHub Personal Access Token
+<input id="token" type="password" autocomplete="off" placeholder="github_pat_… / ghp_…">
+</label>
+
+<label>Release Tag
+<select id="release">
+<option value="">पहले Load Releases दबाएँ</option>
+</select>
+</label>
+</div>
+
+<label class="muted" style="margin-top:10px">
+<input type="checkbox" id="rememberToken">
+इस निजी Desktop browser में Token याद रखें (browser storage encrypted नहीं है)
+</label>
+
+<p class="muted">
+Token को इन दोनों repositories का access चाहिए:
+<br>
+<b>Source:</b> lettermanagementorthosgpgi-coder/jyotirlingshivmathlive — Contents: Read
+<br>
+<b>Facebook Queue:</b> lettermanagementorthosgpgi-coder/jyotirling-shorts-review-dashboard — Contents: Read and write
+<br>
+Token केवल इसी browser से GitHub API को भेजा जाता है।
+Facebook Page Access Token इस पेज में नहीं डालना है; वह GitHub Actions Secrets में सुरक्षित रहता है।
+</p>
+
+<div class="toolbar">
+<button id="load">Load Releases</button>
+<button id="assets" disabled>Load Short Packages</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>2. Individual Short Packages</h3>
+<div class="toolbar">
+<span id="assetCount" class="count">अभी कोई Release लोड नहीं हुई।</span>
+<button id="selectAll" class="secondary" disabled>सभी चुनें</button>
+<button id="clearAll" class="secondary" disabled>चयन हटाएँ</button>
+</div>
+<div id="shorts">
+<p class="muted">पहले Release लोड करें, फिर Load Short Packages दबाएँ।</p>
+</div>
+</section>
+
+<section class="panel">
+<h3>3. Facebook Reels Upload Queue</h3>
+<p class="muted">
+हर चुने हुए Short के लिए प्रकाशन का तरीका चुनें।
+तुरंत प्रकाशन चुनने पर Scheduler की अगली run में Reel भेजी जाएगी।
+निर्धारित समय चुनने पर Facebook पर उसी समय के लिए Reel schedule होगी।
+निर्धारित समय कम-से-कम 15 मिनट भविष्य में रखें।
+समय आपके Desktop के local time zone के अनुसार लिया जाएगा।
+</p>
+
+<label>
+<input type="checkbox" id="confirm">
+मैंने चुने हुए Shorts और उनके प्रकाशन के समय जाँच लिए हैं तथा इन्हें Facebook Queue में जोड़ने की अनुमति देता/देती हूँ।
+</label>
+
+<p>
+<button id="save">SAVE SELECTED SHORTS TO FACEBOOK QUEUE</button>
+</p>
+
+<div id="status" class="status" role="status" aria-live="polite">तैयार।</div>
+</section>
+
 <script>
-const OWNER="lettermanagementorthosgpgi-coder";
-const DASHBOARD_REPO="jyotirling-shorts-review-dashboard";
-const SOURCE_REPO="lettermanagementorthosgpgi-coder/jyotirlingshivmathlive";
-const BRANCH="main";
+"use strict";
+
+const SOURCE_OWNER="lettermanagementorthosgpgi-coder";
+const SOURCE_REPO="jyotirlingshivmathlive";
+
+const QUEUE_OWNER="lettermanagementorthosgpgi-coder";
+const QUEUE_REPO="jyotirling-shorts-review-dashboard";
 const QUEUE_PATH="facebook_queue/queue.json";
+const BRANCH="main";
+
+const API="https://api.github.com";
+
+let assets=[],releaseInfo=null,busy=false;
+
 const $=id=>document.getElementById(id);
-let token=sessionStorage.getItem("jyotirling_gh_token")||localStorage.getItem("jyotirling_gh_token")||"";
-let selectedRelease=null;
-const headers=()=>({"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
-async function gh(url,opts={}){const r=await fetch(url,{...opts,headers:{...headers(),...(opts.headers||{})}});if(!r.ok){let d={};try{d=await r.json()}catch{}throw Error(d.message||("GitHub API error "+r.status))}return r.status===204?null:r.json()}
-function showApp(on){$("login").hidden=on;$("app").hidden=!on}
-function status(id,msg){$(id).textContent=msg}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function decodeContent(s){const bin=atob((s||"").replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
-function encodeContent(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)}
-async function getQueue(){const url="https://api.github.com/repos/"+OWNER+"/"+DASHBOARD_REPO+"/contents/"+QUEUE_PATH+"?ref="+BRANCH;const f=await gh(url);return {data:JSON.parse(decodeContent(f.content)),sha:f.sha}}
-async function saveQueue(data,sha){const url="https://api.github.com/repos/"+OWNER+"/"+DASHBOARD_REPO+"/contents/"+QUEUE_PATH;const body={message:"Add approved Facebook Reel to queue",content:encodeContent(JSON.stringify(data,null,2)+"\n"),branch:BRANCH};if(sha)body.sha=sha;return gh(url,{method:"PUT",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}})}
-async function connect(){if(!token)throw Error("GitHub Token दर्ज करें।");const r=await gh("https://api.github.com/repos/"+OWNER+"/"+DASHBOARD_REPO);if(!r.permissions?.push)throw Error("इस Token को Dashboard repository पर write access नहीं है। Fine-grained PAT में Contents: Read and write दें।");showApp(true);await loadReleases();await refreshQueue()}
-$("connectForm").addEventListener("submit",async e=>{e.preventDefault();token=$("ghToken").value.trim();status("loginMsg","GitHub access जाँचा जा रहा है…");try{await connect();sessionStorage.setItem("jyotirling_gh_token",token);if($("rememberToken").checked)localStorage.setItem("jyotirling_gh_token",token);else localStorage.removeItem("jyotirling_gh_token");$("ghToken").value="";status("loginMsg","")}catch(x){status("loginMsg",x.message)}});
-$("showToken").addEventListener("change",e=>$("ghToken").type=e.target.checked?"text":"password");
-$("disconnect").addEventListener("click",()=>{token="";sessionStorage.removeItem("jyotirling_gh_token");localStorage.removeItem("jyotirling_gh_token");showApp(false)});
-async function loadReleases(){status("releaseStatus","GitHub Releases खोज रहे हैं…");try{const d=await gh("https://api.github.com/repos/"+SOURCE_REPO+"/releases?per_page=100");const s=$("releaseSelect"),old=s.value;s.innerHTML="";for(const r of d){const o=document.createElement("option");o.value=r.tag_name;o.textContent=(r.name||r.tag_name)+" ("+r.tag_name+")";s.append(o)}if([...s.options].some(o=>o.value===old))s.value=old;else if([...s.options].some(o=>o.value==="Friday"))s.value="Friday";selectedRelease=d.find(r=>r.tag_name===s.value)||d[0];status("releaseStatus",d.length+" Releases मिलीं।")}catch(e){status("releaseStatus",e.message)}}
-async function loadPackages(){const tag=$("releaseSelect").value;if(!tag)return;selectedRelease=null;status("releaseStatus","Selected Release के individual ZIPs खोज रहे हैं…");$("releasePackages").innerHTML="";try{const rel=await gh("https://api.github.com/repos/"+SOURCE_REPO+"/releases/tags/"+encodeURIComponent(tag));selectedRelease=rel;const packages=rel.assets.filter(a=>/^short_\d+_package\.zip$/i.test(a.name));if(!packages.length){status("releaseStatus","इस Release में individual Short ZIP नहीं मिला।");return}for(const p of packages)renderPackage(p,tag);$("releaseSummary").textContent=packages.length+" individual Shorts · "+tag;status("releaseStatus","ZIP packages मिल गए। Preview के बाद अपनी स्वीकृति दें।")}catch(e){status("releaseStatus",e.message)}}
-function renderPackage(asset,tag){const card=document.createElement("article");card.className="package";card.innerHTML="<strong>"+esc(asset.name.replace("_package.zip",""))+"</strong><span>"+esc(asset.name)+"</span><span class='muted'>"+(asset.size/1048576).toFixed(1)+" MB</span><button type='button' class='previewBtn'>Download & Preview</button><div class='preview-box' hidden><video controls playsinline></video><label>Facebook Reel Title</label><input class='title' maxlength='100'><label>Facebook Caption</label><textarea class='description' maxlength='5000'></textarea><label>Publish option</label><select class='mode'><option value='scheduled'>Schedule at date/time</option><option value='now'>Publish now (after approval)</option></select><label>Publish date and time (India time)</label><input class='when' type='datetime-local'><button type='button' class='approve'>Approve & Add to Facebook Queue</button><span class='muted status'></span></div>";const box=card.querySelector(".preview-box");card.querySelector(".previewBtn").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Downloading ZIP…";try{if(!window.JSZip)throw Error("ZIP library load नहीं हुई। Page refresh करके पुनः प्रयास करें।");const response=await fetch(asset.url,{headers:{...headers(),"Accept":"application/octet-stream"}});if(!response.ok)throw Error("ZIP download failed: "+response.status);const zip=await JSZip.loadAsync(await response.arrayBuffer());const files=Object.keys(zip.files).filter(n=>!zip.files[n].dir);const metas=files.filter(n=>n.toLowerCase().endsWith("_metadata.json"));if(metas.length!==1)throw Error("Package में exactly one metadata JSON होना चाहिए।");const meta=JSON.parse(await zip.file(metas[0]).async("string"));const videoName=String(meta.video_file||"").replace(/\\/g,"/");if(!files.includes(videoName)||!videoName.toLowerCase().endsWith(".mp4")||videoName.split("/").includes(".."))throw Error("Metadata में सुरक्षित MP4 path नहीं मिला।");const blob=await zip.file(videoName).async("blob");if(!blob.size)throw Error("MP4 खाली है।");box.querySelector("video").src=URL.createObjectURL(blob);box.querySelector(".title").value=meta.title||asset.name.replace("_package.zip","");box.querySelector(".description").value=meta.description||"";const now=new Date(Date.now()+15*60000);box.querySelector(".when").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);box.hidden=false;b.textContent="Preview ready";card.dataset.assetId=asset.id;card.dataset.assetName=asset.name;}catch(x){b.textContent="Retry Preview";card.querySelector(".status").textContent=x.message}finally{b.disabled=false}});card.querySelector(".mode").addEventListener("change",e=>{card.querySelector(".when").disabled=e.target.value==="now"});card.querySelector(".approve").addEventListener("click",async e=>{const b=e.currentTarget,s=card.querySelector(".status");b.disabled=true;s.textContent="Queue में सुरक्षित रूप से जोड़ा जा रहा है…";try{const mode=card.querySelector(".mode").value;let scheduledAt=null;if(mode==="scheduled"){const local=card.querySelector(".when").value;if(!local)throw Error("Publish date और time चुनें।");scheduledAt=new Date(local).toISOString();const dt=new Date(scheduledAt);if(dt.getTime()<Date.now()+10*60000)throw Error("Scheduled time कम से कम 10 मिनट आगे रखें।");if(dt.getTime()>Date.now()+30*86400000)throw Error("Facebook Reels को अधिकतम 30 दिन आगे schedule करें।")}const q=await getQueue();const key=tag+":"+asset.id;if(q.data.queue.some(x=>x.source_key===key))throw Error("यह Short पहले से Queue में मौजूद है।");q.data.queue.push({source_key:key,release_tag:tag,asset_id:asset.id,asset_name:asset.name,title:card.querySelector(".title").value.trim(),description:card.querySelector(".description").value.trim(),publish_mode:mode,scheduled_at:scheduledAt,approved:true,status:"pending",created_at:new Date().toISOString()});await saveQueue(q.data,q.sha);try{await gh("https://api.github.com/repos/"+OWNER+"/"+DASHBOARD_REPO+"/actions/workflows/facebook-reels-scheduler.yml/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:BRANCH})});s.textContent="Approved. Queue में जोड़ दिया और GitHub Scheduler को अभी शुरू करने का अनुरोध भेज दिया।";}catch(dispatchError){s.textContent="Queue में सुरक्षित है। तत्काल trigger नहीं हो सका: "+dispatchError.message+"; स्वचालित Scheduler सामान्यतः अगले 5 मिनट के चक्र में जाँच करेगा (GitHub scheduling में थोड़ी देरी हो सकती है)। Token में Actions: Read and write अनुमति जाँचें।";}b.textContent="Added to Queue";await refreshQueue()}catch(x){s.textContent=x.message}finally{b.disabled=false}});$("releasePackages").append(card)}
-async function refreshQueue(){status("queueStatus","Queue पढ़ रहे हैं…");$("queueItems").innerHTML="";try{const q=await getQueue();const items=q.data.queue||[];if(!items.length){status("queueStatus","Queue अभी खाली है।");return}for(const item of items.slice().reverse()){const div=document.createElement("div");div.className="queue-row";div.innerHTML="<strong>"+esc(item.asset_name||item.title)+"</strong><div class='muted'>"+esc(item.status)+" · "+esc(item.publish_mode||"")+"</div><div class='muted'>"+esc(item.scheduled_at||item.processed_at||"")+"</div><div class='muted'>"+esc(item.message||item.error||"")+"</div>";$("queueItems").append(div)}status("queueStatus",items.length+" Queue/History entries.")}catch(e){status("queueStatus",e.message)}}
-$("refreshReleases").addEventListener("click",loadReleases);$("loadPackages").addEventListener("click",loadPackages);$("refreshQueue").addEventListener("click",refreshQueue);$("releaseSelect").addEventListener("change",()=>{});
-(async()=>{if(token){try{await connect()}catch(e){status("loginMsg","Saved GitHub Token connect नहीं हुआ: "+e.message);showApp(false)}}})();
-</script></body></html>
+
+function status(message,type=""){
+ const el=$("status");
+ el.textContent=message;
+ el.className="status"+(type?" "+type:"");
+}
+
+function setBusy(value){
+ busy=value;
+ ["load","assets","save","selectAll","clearAll"].forEach(id=>{
+  $(id).disabled=value ||
+   (id==="assets"&&!$("release").value) ||
+   ((id==="selectAll"||id==="clearAll")&&!assets.length);
+ });
+}
+
+function tokenValue(){
+ return $("token").value.trim();
+}
+
+function headers(extra={}){
+ if(!tokenValue())throw Error("पहले GitHub Personal Access Token भरें।");
+ return {
+  Authorization:"Bearer "+tokenValue(),
+  Accept:"application/vnd.github+json",
+  "X-GitHub-Api-Version":"2022-11-28",
+  ...extra
+ };
+}
+
+async function api(path,opts={}){
+ const response=await fetch(API+path,{
+  ...opts,
+  headers:headers(opts.headers||{})
+ });
+
+ const raw=await response.text();
+
+ if(!response.ok){
+  let detail=raw;
+  try{detail=JSON.parse(raw).message||raw;}catch{}
+  throw Error("GitHub API "+response.status+": "+detail.slice(0,700));
+ }
+
+ if(!raw)return null;
+
+ try{return JSON.parse(raw);}
+ catch{throw Error("GitHub से मान्य JSON response नहीं मिला।");}
+}
+
+function sourcePath(path){
+ return `/repos/${SOURCE_OWNER}/${SOURCE_REPO}${path}`;
+}
+
+function queuePath(path){
+ return `/repos/${QUEUE_OWNER}/${QUEUE_REPO}${path}`;
+}
+
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,ch=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[ch]));
+}
+
+function shortNumber(name){
+ const m=String(name).match(/^short_(\d+)_package\.zip$/i);
+ return m?Number(m[1]):999999;
+}
+
+function humanSize(bytes){
+ return (Number(bytes||0)/1024/1024).toFixed(2)+" MB";
+}
+
+function refreshControls(){
+ const has=assets.length>0;
+ $("assets").disabled=busy||!$("release").value;
+ $("selectAll").disabled=busy||!has;
+ $("clearAll").disabled=busy||!has;
+}
+
+// Token storage is optional and is not encrypted by the browser.
+try{
+ const saved=localStorage.getItem("jyotirling_facebook_upload_token");
+ if(saved){
+  $("token").value=saved;
+  $("rememberToken").checked=true;
+ }
+}catch{}
+
+$("rememberToken").addEventListener("change",()=>{
+ try{
+  if($("rememberToken").checked){
+   if(tokenValue())localStorage.setItem("jyotirling_facebook_upload_token",tokenValue());
+   status("Token इस browser में याद रखा जाएगा। यह encrypted storage नहीं है।");
+  }else{
+   localStorage.removeItem("jyotirling_facebook_upload_token");
+   status("इस browser से saved Token हटा दिया गया।");
+  }
+ }catch(e){
+  status("Browser storage उपलब्ध नहीं है: "+e.message,"error");
+ }
+});
+
+$("token").addEventListener("input",()=>{
+ if($("rememberToken").checked&&tokenValue()){
+  try{localStorage.setItem("jyotirling_facebook_upload_token",tokenValue());}catch{}
+ }
+});
+
+$("load").onclick=async()=>{
+ if(busy)return;
+
+ setBusy(true);
+ releaseInfo=null;
+ assets=[];
+ $("shorts").innerHTML="";
+ $("assetCount").textContent="Releases लोड हो रही हैं…";
+ $("assets").disabled=true;
+
+ try{
+  status("GitHub Releases लोड हो रही हैं…");
+
+  const data=await api(sourcePath("/releases?per_page=100"));
+
+  if(!Array.isArray(data))
+   throw Error("GitHub Releases की सूची सही format में नहीं मिली।");
+
+  $("release").innerHTML=
+   '<option value="">Release चुनें</option>'+
+   data.map(r=>
+    `<option value="${escapeHtml(r.tag_name)}">${escapeHtml(r.tag_name)}${r.name&&r.name!==r.tag_name?" — "+escapeHtml(r.name):""}</option>`
+   ).join("");
+
+  status(data.length+" Releases मिल गईं। अब Friday (या इच्छित Release) चुनें।","ok");
+  $("assetCount").textContent=data.length+" Releases उपलब्ध हैं।";
+
+ }catch(e){
+  status(e.message,"error");
+  $("assetCount").textContent="Release लोड नहीं हुई।";
+ }finally{
+  setBusy(false);
+  refreshControls();
+ }
+};
+
+$("release").addEventListener("change",()=>{
+ releaseInfo=null;
+ assets=[];
+ $("shorts").innerHTML="";
+ $("assetCount").textContent="अब Load Short Packages दबाएँ।";
+ refreshControls();
+});
+
+$("assets").onclick=async()=>{
+ if(busy)return;
+
+ const tag=$("release").value;
+ if(!tag){
+  status("पहले Release Tag चुनें।","error");
+  return;
+ }
+
+ setBusy(true);
+ releaseInfo=null;
+ assets=[];
+ $("shorts").innerHTML="";
+ $("assetCount").textContent="Individual ZIP packages खोजे जा रहे हैं…";
+
+ try{
+  status(tag+" Release के individual ZIP packages पढ़े जा रहे हैं…");
+
+  releaseInfo=await api(
+   sourcePath("/releases/tags/"+encodeURIComponent(tag))
+  );
+
+  if(!releaseInfo||!Array.isArray(releaseInfo.assets))
+   throw Error("Release या उसकी assets सूची नहीं मिली।");
+
+  assets=releaseInfo.assets
+   .filter(a=>/^short_\d+_package\.zip$/i.test(a.name))
+   .map(a=>({
+    id:Number(a.id),
+    name:a.name,
+    size:Number(a.size||0),
+    source:"release"
+   }))
+   .sort((a,b)=>shortNumber(a.name)-shortNumber(b.name));
+
+  if(!assets.length){
+   releaseInfo=null;
+   throw Error(
+    "इस Release में short_01_package.zip जैसी individual ZIP फाइलें नहीं मिलीं। Individual ZIP assets वाली Release चुनें।"
+   );
+  }
+
+  renderAssets();
+
+  status(
+   assets.length+" individual Short ZIP packages मिल गईं। अब checkbox चुनें और प्रकाशन का तरीका तय करें।",
+   "ok"
+  );
+
+ }catch(e){
+  assets=[];
+  releaseInfo=null;
+  $("shorts").innerHTML="";
+  status(e.message,"error");
+  $("assetCount").textContent="कोई individual Short ZIP नहीं मिली।";
+ }finally{
+  setBusy(false);
+  refreshControls();
+ }
+};
+
+function renderAssets(){
+ $("assetCount").textContent=
+  assets.length+" individual ZIP packages मिलीं — सभी सूची में दिखाई दे रही हैं।";
+
+ $("shorts").innerHTML=assets.map((a,i)=>`
+  <div class="short" data-index="${i}">
+   <div>
+    <input type="checkbox" class="pick"
+     aria-label="${escapeHtml(a.name)} चुनें" data-index="${i}">
+   </div>
+
+   <div>
+    <b>Short ${String(shortNumber(a.name)).padStart(2,"0")}</b>
+   </div>
+
+   <div class="date">
+    <label>प्रकाशन का तरीका
+     <select class="mode" data-index="${i}">
+      <option value="scheduled">तारीख/समय पर प्रकाशित करें</option>
+      <option value="now">अगली Scheduler run में प्रकाशित करें</option>
+     </select>
+    </label>
+
+    <label class="when-label" style="margin-top:8px">
+     तारीख और समय
+     <input type="datetime-local" class="when" data-index="${i}">
+    </label>
+   </div>
+
+   <div class="filename muted">
+    ${escapeHtml(a.name)}<br>
+    ${humanSize(a.size)} · GitHub Release asset
+   </div>
+  </div>
+ `).join("");
+
+ document.querySelectorAll(".mode").forEach(select=>{
+  select.addEventListener("change",()=>{
+   const index=select.dataset.index;
+   const field=document.querySelector(`.when[data-index="${index}"]`);
+   const label=field.closest(".when-label");
+   const immediate=select.value==="now";
+   field.disabled=immediate;
+   label.style.opacity=immediate?".45":"1";
+  });
+ });
+}
+
+$("selectAll").onclick=()=>{
+ document.querySelectorAll(".pick").forEach(x=>x.checked=true);
+};
+
+$("clearAll").onclick=()=>{
+ document.querySelectorAll(".pick").forEach(x=>x.checked=false);
+};
+
+function decodeBase64Utf8(content){
+ const binary=atob(String(content).replace(/\s/g,""));
+ const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+ return new TextDecoder("utf-8").decode(bytes);
+}
+
+function encodeBase64Utf8(value){
+ const bytes=new TextEncoder().encode(value);
+ let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)
+  binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(binary);
+}
+
+async function readQueue(path){
+ const file=await api(path+"?ref="+encodeURIComponent(BRANCH));
+
+ if(!file||!file.content)
+  throw Error("facebook_queue/queue.json GitHub पर मौजूद नहीं है या खाली है।");
+
+ let parsed;
+
+ try{
+  parsed=JSON.parse(decodeBase64Utf8(file.content));
+ }catch(e){
+  throw Error("मौजूदा Facebook queue.json पढ़ी नहीं जा सकी: "+e.message);
+ }
+
+ if(!parsed||!Array.isArray(parsed.queue))
+  throw Error("Facebook queue.json का format { queue: [...] } होना चाहिए। सुरक्षा के लिए इसे बदला नहीं गया।");
+
+ return {sha:file.sha,queue:parsed.queue};
+}
+
+function queueKey(q){
+ return [
+  q.release_tag,
+  String(q.asset_id),
+  q.publish_mode||"scheduled",
+  q.scheduled_at||""
+ ].join("|");
+}
+
+async function appendQueue(entries){
+ const path=queuePath("/contents/"+QUEUE_PATH);
+
+ for(let attempt=1;attempt<=4;attempt++){
+  const current=await readQueue(path);
+
+  const keys=new Set(current.queue.map(queueKey));
+
+  const additions=entries.filter(q=>!keys.has(queueKey(q)));
+
+  if(!additions.length){
+   return {
+    added:0,
+    total:current.queue.length,
+    already:true
+   };
+  }
+
+  const body={
+   message:"Add selected Shorts to Facebook Reels queue",
+   content:encodeBase64Utf8(
+    JSON.stringify(
+     {queue:[...current.queue,...additions]},
+     null,
+     2
+    )
+   ),
+   branch:BRANCH,
+   sha:current.sha
+  };
+
+  try{
+   await api(path,{
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+   });
+
+   return {
+    added:additions.length,
+    total:current.queue.length+additions.length,
+    already:false
+   };
+
+  }catch(e){
+   if(!e.message.includes("GitHub API 409")||attempt===4)
+    throw e;
+
+   status(
+    "Queue में उसी समय दूसरा update हुआ है। मौजूदा Queue सुरक्षित रखते हुए फिर प्रयास कर रहे हैं ("+(attempt+1)+"/4)…"
+   );
+  }
+ }
+
+ throw Error("Facebook Queue update पूरा नहीं हो सका।");
+}
+
+$("save").onclick=async()=>{
+ if(busy)return;
+
+ setBusy(true);
+
+ try{
+  if(!$("confirm").checked)
+   throw Error("पहले पुष्टि वाला checkbox चुनें।");
+
+  const tag=$("release").value;
+
+  if(!tag||!releaseInfo)
+   throw Error("पहले Release चुनकर Load Short Packages दबाएँ।");
+
+  const checked=[...document.querySelectorAll(".pick:checked")];
+
+  if(!checked.length)
+   throw Error("कम-से-कम एक Short का checkbox चुनें।");
+
+  const now=Date.now();
+  const prepared=[];
+
+  for(const box of checked){
+   const index=Number(box.dataset.index);
+   const item=assets[index];
+
+   const modeField=document.querySelector(
+    `.mode[data-index="${index}"]`
+   );
+
+   const mode=modeField?modeField.value:"scheduled";
+
+   if(mode==="now"){
+    prepared.push({
+     item,
+     publish_mode:"now",
+     scheduled_at:null
+    });
+    continue;
+   }
+
+   const field=document.querySelector(
+    `.when[data-index="${index}"]`
+   );
+
+   if(!field||!field.value)
+    throw Error(item.name+" के लिए तारीख और समय चुनें।");
+
+   const date=new Date(field.value);
+
+   if(Number.isNaN(date.getTime()))
+    throw Error(item.name+" की तारीख/समय सही नहीं है।");
+
+   if(date.getTime()<now+15*60*1000)
+    throw Error(item.name+" का समय कम-से-कम 15 मिनट भविष्य में रखें।");
+
+   prepared.push({
+    item,
+    publish_mode:"scheduled",
+    scheduled_at:date.toISOString()
+   });
+  }
+
+  const createdAt=new Date().toISOString();
+
+  const entries=prepared.map(p=>({
+   source_key:[
+    tag,
+    p.item.id,
+    p.publish_mode,
+    p.scheduled_at||"now"
+   ].join(":"),
+   release_tag:tag,
+   asset_id:p.item.id,
+   asset_name:p.item.name,
+   title:"",
+   description:"",
+   publish_mode:p.publish_mode,
+   scheduled_at:p.scheduled_at,
+   approved:true,
+   status:"pending",
+   created_at:createdAt
+  }));
+
+  status("GitHub Facebook Queue सुरक्षित रूप से update हो रही है…");
+
+  const result=await appendQueue(entries);
+
+  if(result.already){
+   status(
+    "ये सभी चुने हुए Shorts इसी Release, asset और प्रकाशन समय के साथ Facebook Queue में पहले से मौजूद हैं। कोई duplicate नहीं जोड़ा गया।",
+    "ok"
+   );
+  }else{
+   status(
+    result.added+" Short(s) सफलतापूर्वक Facebook Queue में जोड़ दिए गए। कुल Queue entries: "+result.total+". GitHub Actions Scheduler अगली run में इन्हें Facebook पर प्रकाशित/schedule करेगा।",
+    "ok"
+   );
+  }
+
+ }catch(e){
+  status(e.message,"error");
+ }finally{
+  setBusy(false);
+  refreshControls();
+ }
+};
+
+</script>
+</body>
+</html>
