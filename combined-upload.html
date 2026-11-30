@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -72,14 +71,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <section class="panel">
 <h3>2. GitHub Connections</h3>
 <div class="grid">
- <label>YouTube GitHub Token
+ <div>
+  <label for="ytToken">YouTube GitHub Token</label>
   <input id="ytToken" type="password" autocomplete="off" placeholder="YouTube repository token">
+  <label><input type="checkbox" id="rememberYT"> इस browser में YouTube Token याद रखें</label>
   <span class="muted">YouTube Queue में लिखने और Source Releases पढ़ने की अनुमति।</span>
- </label>
- <label>Facebook GitHub Token
+ </div>
+ <div>
+  <label for="fbToken">Facebook GitHub Token</label>
   <input id="fbToken" type="password" autocomplete="off" placeholder="Facebook repository token">
+  <label><input type="checkbox" id="rememberFB"> इस browser में Facebook Token याद रखें</label>
   <span class="muted">Facebook Queue में लिखने और आवश्यकता पर Source Releases पढ़ने की अनुमति।</span>
- </label>
+ </div>
 </div>
 <p class="muted">
 Source repository:
@@ -90,8 +93,8 @@ Facebook Queue:
 <b>lettermanagementorthosgpgi-coder/jyotirling-shorts-review-dashboard</b>
 </p>
 <p class="muted">
-Tokens इस पेज पर browser memory में ही रहते हैं। इन्हें Save या localStorage में नहीं रखा जाता।
-Facebook Page Access Token यहाँ नहीं डालना है।
+“इस browser में याद रखें” चुनने पर Token इसी browser के localStorage में सहेजा जाएगा।
+साझा/सार्वजनिक कंप्यूटर पर यह विकल्प न चुनें। Facebook Page Access Token यहाँ नहीं डालना है।
 </p>
 </section>
 
@@ -154,20 +157,51 @@ let assets=[];
 let releaseInfo=null;
 let busy=false;
 
+const TOKEN_KEYS={
+ yt:"jyotirling_combined_youtube_github_token_v1",
+ fb:"jyotirling_combined_facebook_github_token_v1"
+};
+
+function loadRememberedTokens(){
+ try{
+  const yt=localStorage.getItem(TOKEN_KEYS.yt)||"";
+  const fb=localStorage.getItem(TOKEN_KEYS.fb)||"";
+  if(yt){$("ytToken").value=yt;$("rememberYT").checked=true;}
+  if(fb){$("fbToken").value=fb;$("rememberFB").checked=true;}
+ }catch(e){
+  setStatus("इस browser में Token याद रखने की सुविधा उपलब्ध नहीं है।","error");
+ }
+}
+
+function syncRememberedToken(platform){
+ const input=$(platform==="yt"?"ytToken":"fbToken");
+ const checkbox=$(platform==="yt"?"rememberYT":"rememberFB");
+ try{
+  if(checkbox.checked&&input.value.trim())localStorage.setItem(TOKEN_KEYS[platform],input.value.trim());
+  else localStorage.removeItem(TOKEN_KEYS[platform]);
+ }catch(e){
+  setStatus("Token browser में सहेजा नहीं जा सका: "+e.message,"error");
+ }
+}
+
 function setStatus(message,type=""){
  $("status").textContent=message;
  $("status").className="status"+(type?" "+type:"");
 }
+
 function setResult(id,message,type=""){
  $(id).textContent=message;
  $(id).className="status"+(type?" "+type:"");
 }
+
 function token(platform){
  return platform==="yt"?$("ytToken").value.trim():$("fbToken").value.trim();
 }
+
 function selected(platform){
  return platform==="yt"?$("useYT").checked:$("useFB").checked;
 }
+
 function authHeaders(value,extra={}){
  if(!value)throw Error("संबंधित GitHub Token खाली है।");
  return {
@@ -177,6 +211,7 @@ function authHeaders(value,extra={}){
   ...extra
  };
 }
+
 async function github(value,path,options={}){
  const response=await fetch(API+path,{
   ...options,
@@ -191,21 +226,26 @@ async function github(value,path,options={}){
  if(!raw)return null;
  return JSON.parse(raw);
 }
+
 function sourcePath(path){
  return `/repos/${SOURCE_OWNER}/${SOURCE_REPO}${path}`;
 }
+
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function shortNumber(name){
  const m=String(name).match(/^short_(\d+)_package\.zip$/i);
  return m?Number(m[1]):999999;
 }
+
 function humanSize(bytes){
  return (Number(bytes||0)/1024/1024).toFixed(2)+" MB";
 }
+
 function encodeBase64Utf8(value){
  const bytes=new TextEncoder().encode(value);
  let binary="";
@@ -214,11 +254,13 @@ function encodeBase64Utf8(value){
  }
  return btoa(binary);
 }
+
 function decodeBase64Utf8(value){
  const binary=atob(String(value).replace(/\s/g,""));
  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
  return new TextDecoder("utf-8").decode(bytes);
 }
+
 function refreshControls(){
  $("loadAssets").disabled=busy||!$("release").value;
  $("selectAll").disabled=busy||!assets.length;
@@ -226,15 +268,18 @@ function refreshControls(){
  $("send").disabled=busy;
  $("loadReleases").disabled=busy;
 }
+
 function setBusy(value){
  busy=value;
  refreshControls();
 }
+
 function getSourceToken(){
  if(selected("yt")&&token("yt"))return token("yt");
  if(selected("fb")&&token("fb"))return token("fb");
  throw Error("चुने हुए Platform का GitHub Token भरें।");
 }
+
 function validatePlatforms(){
  if(!$("useYT").checked&&!$("useFB").checked)
   throw Error("कम-से-कम YouTube या Facebook चुनें।");
@@ -333,6 +378,10 @@ function renderAssets(){
      <option value="now">अगली Scheduler run में प्रकाशित करें</option>
     </select>
    </label>
+   <label class="fbSameLabel" data-index="${i}">
+    <input type="checkbox" class="fbSame" data-index="${i}">
+    YouTube जैसा ही समय रखें
+   </label>
    <label class="fbWhenLabel" data-index="${i}">तारीख और समय
     <input type="datetime-local" class="fbWhen" data-index="${i}">
    </label>
@@ -340,18 +389,41 @@ function renderAssets(){
  </div>
  `).join("");
 
- document.querySelectorAll(".fbMode").forEach(el=>{
-  el.onchange=()=>{
-   const i=el.dataset.index;
-   const label=document.querySelector(`.fbWhenLabel[data-index="${i}"]`);
-   const field=document.querySelector(`.fbWhen[data-index="${i}"]`);
-   const immediate=el.value==="now";
-   label.style.opacity=immediate?".4":"1";
+ function updateFbTimeControls(i){
+  const mode=document.querySelector(`.fbMode[data-index="${i}"]`);
+  const same=document.querySelector(`.fbSame[data-index="${i}"]`);
+  const sameLabel=document.querySelector(`.fbSameLabel[data-index="${i}"]`);
+  const label=document.querySelector(`.fbWhenLabel[data-index="${i}"]`);
+  const field=document.querySelector(`.fbWhen[data-index="${i}"]`);
+  const ytField=document.querySelector(`.ytWhen[data-index="${i}"]`);
+  const immediate=mode.value==="now";
+  sameLabel.style.display=selected("yt")?"block":"none";
+  same.disabled=immediate||!selected("yt");
+  if(same.checked&&selected("yt")&&!immediate){
+   if(ytField.value)field.value=ytField.value;
+   field.disabled=true;
+  }else{
    field.disabled=immediate;
+  }
+  label.style.opacity=(immediate||same.checked&&selected("yt"))?".55":"1";
+ }
+
+ document.querySelectorAll(".fbMode").forEach(el=>{
+  const i=el.dataset.index;
+  el.onchange=()=>updateFbTimeControls(i);
+  const same=document.querySelector(`.fbSame[data-index="${i}"]`);
+  const ytField=document.querySelector(`.ytWhen[data-index="${i}"]`);
+  same.onchange=()=>updateFbTimeControls(i);
+  ytField.oninput=()=>{
+   if(same.checked&&selected("yt")){
+    document.querySelector(`.fbWhen[data-index="${i}"]`).value=ytField.value;
+   }
   };
+  updateFbTimeControls(i);
  });
  applyPlatformVisibility();
 }
+
 function applyPlatformVisibility(){
  document.querySelectorAll(".yt").forEach(el=>{
   el.style.display=selected("yt")?"block":"none";
@@ -359,13 +431,33 @@ function applyPlatformVisibility(){
  document.querySelectorAll(".fb").forEach(el=>{
   el.style.display=selected("fb")?"block":"none";
  });
+ document.querySelectorAll(".fbSame").forEach(el=>{
+  const i=el.dataset.index;
+  const label=document.querySelector(`.fbSameLabel[data-index="${i}"]`);
+  const mode=document.querySelector(`.fbMode[data-index="${i}"]`);
+  const field=document.querySelector(`.fbWhen[data-index="${i}"]`);
+  const ytField=document.querySelector(`.ytWhen[data-index="${i}"]`);
+  if(label)label.style.display=selected("yt")?"block":"none";
+  if(el.checked&&selected("yt")&&mode&&mode.value==="scheduled"){
+   if(ytField&&ytField.value)field.value=ytField.value;
+   field.disabled=true;
+  }else if(field&&mode){
+   field.disabled=mode.value==="now";
+  }
+ });
 }
+
 $("useYT").onchange=applyPlatformVisibility;
 $("useFB").onchange=applyPlatformVisibility;
+$("rememberYT").onchange=()=>syncRememberedToken("yt");
+$("rememberFB").onchange=()=>syncRememberedToken("fb");
+$("ytToken").addEventListener("input",()=>syncRememberedToken("yt"));
+$("fbToken").addEventListener("input",()=>syncRememberedToken("fb"));
 
 $("selectAll").onclick=()=>{
  document.querySelectorAll(".pick").forEach(x=>x.checked=true);
 };
+
 $("clearAll").onclick=()=>{
  document.querySelectorAll(".pick").forEach(x=>x.checked=false);
 };
@@ -381,6 +473,7 @@ async function readQueue(value,owner,repo,path){
   throw Error(path+" का format { queue: [...] } होना चाहिए। Queue सुरक्षित रखने के लिए update रोक दिया गया।");
  return {sha:file.sha,queue:parsed.queue};
 }
+
 function duplicateActive(queue,entry,platform){
  return queue.some(q=>{
   const same=String(q.release_tag)===String(entry.release_tag)&&
@@ -391,6 +484,7 @@ function duplicateActive(queue,entry,platform){
   return ["pending","uploading","scheduled","published","processing"].includes(status);
  });
 }
+
 async function appendQueue(value,owner,repo,path,entries,platform){
  const apiPath=`/repos/${owner}/${repo}/contents/${path}`;
  for(let attempt=1;attempt<=4;attempt++){
@@ -435,6 +529,7 @@ function getSelectedItems(){
   return {item:assets[i],index:i};
  });
 }
+
 function getDateValue(selector,index,label){
  const field=document.querySelector(`${selector}[data-index="${index}"]`);
  if(!field||!field.value)throw Error(label+" का समय चुनें।");
@@ -474,7 +569,10 @@ $("send").onclick=async()=>{
   if(selected("fb")){
    fbEntries=chosen.map(({item,index})=>{
     const mode=document.querySelector(`.fbMode[data-index="${index}"]`).value;
-    const scheduled=mode==="now"?null:getDateValue(".fbWhen",index,"Facebook");
+    const same=document.querySelector(`.fbSame[data-index="${index}"]`);
+    const scheduled=mode==="now"?null:(same&&same.checked&&selected("yt")
+     ?getDateValue(".ytWhen",index,"YouTube")
+     :getDateValue(".fbWhen",index,"Facebook"));
     return {
      source_key:[tag,item.id,mode,scheduled||"now"].join(":"),
      release_tag:tag,
@@ -539,6 +637,7 @@ $("send").onclick=async()=>{
  }
 };
 
+loadRememberedTokens();
 applyPlatformVisibility();
 refreshControls();
 </script>
