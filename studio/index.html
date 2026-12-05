@@ -20,14 +20,13 @@
 <div class="field"><label>Programme</label><select id="programme"><option value="bhagavad_gita">भगवद्गीता</option><option value="shiv_puran">शिव पुराण</option></select></div>
 <div class="field"><label>Request ID</label><input id="requestId" readonly placeholder="स्वतः बनेगा"></div>
 <div class="field wide"><label>आज का पूरा पाठ / Lesson — Copy-Paste करें</label><textarea id="topic" rows="6" maxlength="20000" placeholder="यहाँ आज का पूरा पाठ/लेसन Copy-Paste करें। AI इसी पाठ के आधार पर SEO बनाएगा।"></textarea><p class="hint">पूरा पाठ अधिकतम 20,000 अक्षरों तक paste करें। AI केवल इसी पाठ से SEO बनाएगा; शास्त्रों की अलग online खोज या PDF sync नहीं होगी।</p></div>
-<div class="field wide"><label>YouTube Live Title — यही Title Broadcast में ज्यों-का-त्यों जाएगा (अधिकतम 100 अक्षर)</label><input id="liveTitle" maxlength="100" required placeholder="अपना निश्चित YouTube Title यहाँ लिखें"></div><p class="hint">यह Title AI से generate या rewrite नहीं होगा; YouTube Broadcast में यही exact Title जाएगा।</p>
+<div class="field wide"><label>YouTube Live Title — भगवद्गीता के लिए आवश्यक; शिव पुराण का Title AI बनाएगा</label><input id="liveTitle" maxlength="100" placeholder="भगवद्गीता के लिए अपना निश्चित Title लिखें; शिव पुराण में खाली छोड़ें"></div><p class="hint">शिव पुराण में Approve दबाने पर Cloudflare-first AI आपके पूरे पाठ से जिज्ञासा जगाने वाला, सत्य और 100 अक्षरों के भीतर अंतिम Title बनाएगा: “शिव पुराण | आज का विषय | Mahant Rajesh Kumar Tiwari”। रुद्र संहिता/खंड/अध्याय Thumbnail पर ही रहेंगे। भगवद्गीता में आपका लिखा Title ज्यों-का-त्यों जाएगा।</p>
 <div class="field"><label>Thumbnail Tiny Title / Hook</label><input id="tinyTitle" maxlength="180" placeholder="छोटा, विषय-विशिष्ट शीर्षक"></div>
 <div class="field"><label>Thumbnail Subject / नीचे का विवरण</label><input id="subject" maxlength="180" placeholder="अध्याय / श्लोक / कथा विवरण"></div>
 <div class="field"><label>Live की तारीख (भारत समय)</label><input id="date" type="date"></div>
-<div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
+<div class="field"><label>स्वतः निर्धारित Live समय (भारत समय)</label><input id="time" type="time" readonly aria-readonly="true" placeholder="पहले तारीख चुनें"><p class="hint">समय Programme और चुनी गई तारीख के दिन के अनुसार अपने-आप तय होगा। बदलना हो तो YouTube App में बदलें।</p></div>
 <div class="field wide"><label>Mobile से बनाए गए YouTube Scheduled Live का URL या Broadcast ID</label><textarea id="mobileBroadcastId" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-height:58px;resize:vertical;user-select:text;-webkit-user-select:text;pointer-events:auto" placeholder="यहाँ YouTube Live URL या Broadcast ID टाइप / Paste करें"></textarea><p class="hint">पहले YouTube मोबाइल App में Live → Schedule for later से Live बनाएं। फिर उसका URL यहाँ डालें। Dashboard उसी Broadcast में Title, Description, Tags और Thumbnail अपडेट करेगा; नया Broadcast नहीं बनाएगा।</p></div>
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
-<div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
 </div>
 <button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
 <div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
@@ -86,8 +85,11 @@ async function waitRun(file,after,statusId,timeout=240000){
  throw new Error("Workflow अभी पूरा नहीं हुआ। GitHub Actions में status देखें।");
 }
 function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
-function fields(){return {request_id:$("requestId").value.trim(),programme:$("programme").value,live_title:$("liveTitle").value.trim(),topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:"",verse_start:"",verse_end:"",date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:$("playlist").value.trim(),khanda_name:"",section_index:"",source_text:$("topic").value};}
-function validate(){const x=fields();if(!x.live_title)throw new Error("YouTube Live Title अलग लाइन में लिखें।");if(x.live_title.length>100)throw new Error("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।");if(!x.topic||!x.tiny_title||!x.subject)throw new Error("पूरा पाठ, आपका Hook और Thumbnail पर दिखने वाला Lesson नाम भरें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
+const PLAYLISTS={bhagavad_gita:"PLT3G-EjFKuSs",shiv_puran:"PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3"};
+function automaticLiveTime(programme,dateValue){if(!dateValue)return "";if(programme==="bhagavad_gita")return "20:00";if(programme==="shiv_puran"){const parts=dateValue.split("-").map(Number);if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return "";const weekday=new Date(Date.UTC(parts[0],parts[1]-1,parts[2])).getUTCDay();return weekday===0?"10:30":"07:45";}return "";}
+function refreshAutomaticTime(){ $("time").value=automaticLiveTime($("programme").value,$("date").value);}
+function fields(){const programme=$("programme").value,date=$("date").value,time=automaticLiveTime(programme,date);$("time").value=time;return {request_id:$("requestId").value.trim(),programme,live_title:$("liveTitle").value.trim(),topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:"",verse_start:"",verse_end:"",date,time,privacy:$("privacy").value,playlist_id:PLAYLISTS[programme]||"",khanda_name:"",section_index:"",source_text:$("topic").value};}
+function validate(){const x=fields();if(x.programme==="bhagavad_gita"&&!x.live_title)throw new Error("भगवद्गीता के लिए YouTube Live Title लिखें।");if(x.live_title.length>100)throw new Error("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।");if(!x.topic||!x.tiny_title||!x.subject)throw new Error("पूरा पाठ, आपका Hook और Thumbnail पर दिखने वाला Lesson नाम भरें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
 async function previewFile(path){
  const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
  if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);encoded=blob.content;}
@@ -104,7 +106,7 @@ async function makeThumbnail(){
   $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+x.request_id+".png");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
   $("previewBox").classList.remove("hidden");$("approvalArea").classList.remove("hidden");$("approveThumb").checked=false;
-  activePreview={request_id:x.request_id,programme:x.programme,live_title:x.live_title,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name};
+  activePreview={request_id:x.request_id,programme:x.programme,live_title:x.live_title,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name,date:x.date,time:x.time,playlist_id:x.playlist_id};
   status("thumbStatus","Thumbnail तैयार। पूरा चित्र देखकर जाँचें।","ok");
  }catch(e){status("thumbStatus",e.message,"err");}finally{$("makeThumb").disabled=false;}
 }
@@ -112,7 +114,7 @@ async function scheduleLive(){
  try{
   const x=validate();if(!activePreview)throw new Error("पहले नया thumbnail preview बनाएं।");
   if(!$("approveThumb").checked)throw new Error("Thumbnail approval checkbox चुनें।");
-  for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
+  for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name","date","time","playlist_id"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
   const mobileId=$("mobileBroadcastId").value.trim();if(!mobileId)throw new Error("पहले YouTube मोबाइल App से Scheduled Live बनाकर उसका URL या Broadcast ID यहाँ डालें।");
@@ -227,7 +229,7 @@ async function approveShort(item,datetime,platform,button){
   q.value.queue.push(base);await writeQueue(path,q.value,q.sha);button.textContent="Approved — queued";status("shortStatus","Short "+item.num+" "+platform.toUpperCase()+" queue में जोड़ दिया गया।","ok");
  }catch(e){button.disabled=false;status("shortStatus",e.message,"err");}
 }
-$("connect").onclick=connect;$("disconnect").onclick=clearToken;$("makeThumb").onclick=makeThumbnail;$("scheduleLive").onclick=scheduleLive;
+$("connect").onclick=connect; $("disconnect").onclick=clearToken; $("makeThumb").onclick=makeThumbnail; $("scheduleLive").onclick=scheduleLive; $("programme").addEventListener("change",refreshAutomaticTime); $("date").addEventListener("change",refreshAutomaticTime); refreshAutomaticTime();
 $("approveThumb").onchange=()=>{$("scheduleLive").disabled=!$("approveThumb").checked||!activePreview||liveRunSubmitted;};
 // Removed obsolete chapter/verse handler: those controls are not present in this dashboard.
 $("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
