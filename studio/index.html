@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jyotirling Creator Studio</title>
@@ -44,7 +43,81 @@
 
 <footer class="hint">Creator Studio अभी migration/testing अवस्था में है। पुराने systems स्वतंत्र हैं। हर publishing action से पहले approval जरूरी है।</footer>
 </main>
-
+<script>
+(() => {
+"use strict";
+const OWNER="lettermanagementorthosgpgi-coder", REPO="jyotirling-creator-studio", API="https://api.github.com";
+const TOKEN_STORAGE_KEY="jyotirling_creator_studio_github_token_v1";
+let token="", activePreview=null, liveRunSubmitted=false;
+const $=id=>document.getElementById(id);
+const escapeHtml=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const status=(id,msg,kind="")=>{$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");};
+const authHeaders=(extra={})=>({...extra,Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"});
+async function api(path,options={}){
+ if(!token)throw new Error("पहले GitHub से Connect करें।");
+ const response=await fetch(API+path,{...options,headers:authHeaders(options.headers||{})});
+ if(!response.ok){let detail="";try{detail=await response.text()}catch{}throw new Error("GitHub API "+response.status+": "+detail.slice(0,450));}
+ if(response.status===204)return null;return response.json();
+}
+async function connect(){
+ const candidate=$("pat").value.trim();if(!candidate){status("connection","Token भरें।","err");return;}token=candidate;
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);localStorage.setItem(TOKEN_STORAGE_KEY,candidate);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Token इस browser में save हो गया। अगली बार अपने-आप connect होगा।","ok");}
+ catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);status("connection",e.message,"err");}
+}
+function clearToken(){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token इस browser से clear कर दिया गया।");}
+async function restoreSavedToken(){
+ const saved=localStorage.getItem(TOKEN_STORAGE_KEY);if(!saved)return;
+ token=saved;$("pat").value=saved;status("connection","Saved token मिल गया। GitHub connection verify हो रहा है…");
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Saved token automatically restored.","ok");}
+ catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token अब मान्य नहीं है। कृपया नया token Connect करें।\n"+e.message,"err");}
+}
+async function dispatch(file,inputs){return api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function waitRun(file,after,statusId,timeout=240000){
+ const started=Date.now();
+ while(Date.now()-started<timeout){
+  const q=await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/runs?branch=main&event=workflow_dispatch&per_page=10");
+  const run=(q.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=after-15000);
+  if(run){status(statusId,"GitHub Actions: "+run.status+(run.conclusion?" / "+run.conclusion:"")+"\nRun #"+run.run_number+" — "+run.html_url);
+   if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}}
+  else status(statusId,"Workflow start होने की प्रतीक्षा…");
+  await sleep(5000);
+ }
+ throw new Error("Workflow अभी पूरा नहीं हुआ। GitHub Actions में status देखें।");
+}
+function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
+const PLAYLISTS={bhagavad_gita:"PLT3G-EjFKuSs",shiv_puran:"PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3"};
+function automaticLiveTime(programme,dateValue){if(!dateValue)return "";if(programme==="bhagavad_gita")return "20:00";if(programme==="shiv_puran"){const parts=dateValue.split("-").map(Number);if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return "";const weekday=new Date(Date.UTC(parts[0],parts[1]-1,parts[2])).getUTCDay();return weekday===0?"10:30":"07:45";}return "";}
+function refreshAutomaticTime(){ $("time").value=automaticLiveTime($("programme").value,$("date").value);}
+function fields(){const programme=$("programme").value,date=$("date").value,time=automaticLiveTime(programme,date);$("time").value=time;return {request_id:$("requestId").value.trim(),programme,live_title:$("liveTitle").value.trim(),topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:$("gitaChapter").value.trim(),verse_start:$("gitaVerseStart").value.trim(),verse_end:$("gitaVerseEnd").value.trim(),date,time,privacy:$("privacy").value,playlist_id:PLAYLISTS[programme]||"",khanda_name:"",section_index:"",source_text:$("topic").value};}
+function validate(){const x=fields();if(x.live_title.length>100)throw new Error("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।");if(!x.topic||!x.subject)throw new Error("पूरा पाठ और Thumbnail पर दिखने वाला Lesson नाम भरें।");if(x.programme==="bhagavad_gita"){if(!x.chapter||!x.verse_start||!x.verse_end)throw new Error("भगवद्गीता के लिए अध्याय संख्या और श्लोक प्रारंभ/समाप्त भरें।");const counts=[47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];const c=Number(x.chapter),a=Number(x.verse_start),b=Number(x.verse_end);if(!Number.isInteger(c)||c<1||c>18||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>counts[c-1])throw new Error("भगवद्गीता अध्याय या श्लोक सीमा सही नहीं है।");}if(x.tiny_title.length>30)throw new Error("Thumbnail Tiny Subject अधिकतम 30 characters रखें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
+async function previewFile(path){
+ const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
+ if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);encoded=blob.content;}
+ const raw=atob(encoded.replace(/\s/g,"")),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
+}
+async function makeThumbnail(){
+ try{
+  const x=validate();$("requestId").value=newRequestId();x.request_id=$("requestId").value;
+  $("makeThumb").disabled=true;$("scheduleLive").disabled=true;$("previewBox").classList.add("hidden");$("approvalArea").classList.add("hidden");
+  const started=Date.now();status("thumbStatus","AI तीन SEO Title और तीन Tiny Title विकल्प तैयार कर रहा है…");
+  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,live_title:x.live_title,tiny_title:"",gita_chapter:x.chapter,gita_verse_start:x.verse_start,gita_verse_end:x.verse_end,subject:x.subject,topic:x.topic,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id});
+  const run=await waitRun("create-thumbnail.yml",started,"thumbStatus");
+  const manifestPath="studio/generated-thumbnails/"+x.request_id+".metadata.json";
+  const manifestResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+manifestPath);
+  const raw=atob(manifestResponse.content.replace(/\\s/g,""));
+  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  const manifest=JSON.parse(new TextDecoder().decode(bytes));
+  const options=manifest.title_options||[], tinyOptions=manifest.tiny_title_options||[];
+  if(options.length!==3||tinyOptions.length!==3)throw new Error("तीन SEO Title और तीन Tiny Title विकल्प manifest में नहीं मिले।");
+  const recommended=Number(manifest.recommended_title_index)||0;
+  const tinyRecommended=Number(manifest.recommended_tiny_title_index)||0;
+  if(![0,1,2].includes(recommended)||![0,1,2].includes(tinyRecommended))throw new Error("AI recommendation index गलत है।");
+  $("liveTitle").value="";
+  $("choiceHeading").textContent="AI के तीन SEO Title विकल्प";
+  $("choiceInstructions").textContent="AI की पहली पसंद पर विशेष निशान है। अपना पसंदीदा SEO Title चुनें। चयन करते ही अगला चरण खुलेगा।";
+  $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="seoTitleChoice" value="'+i+'"><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+escapeHtml(title)+'<br><small>'+title.length+' characters</small></span></label>').join("");
   $("titleRecommendation").textContent="AI की पहली पसंद: "+options[recommended]+" — "+(manifest.recommended_title_reason||"विषय की स्पष्टता और दर्शक की जिज्ञासा के आधार पर।");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
   activePreview={request_id:x.request_id,programme:x.programme,live_title:"",selectedTitle:"",tiny_title:"",title_options:options,tiny_title_options:tinyOptions,tiny_recommended_index:tinyRecommended,manifest,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,date:x.date,time:x.time,playlist_id:x.playlist_id};
@@ -142,7 +215,29 @@ async function extractMp4(zipBytes){
  }
  throw new Error("ZIP package में MP4 नहीं मिला।");
 }
-
+async function previewShortVideo(item,holder,button){
+ try{
+  if(!item.zip)throw new Error("Package ZIP missing.");
+  button.disabled=true;button.textContent="Video load हो रहा है…";
+  const bytes=await assetBytes(item.zip),blob=await extractMp4(bytes),url=URL.createObjectURL(blob);
+  const video=document.createElement("video");video.controls=true;video.preload="metadata";video.src=url;video.style.width="100%";video.style.maxHeight="560px";video.style.marginTop="10px";
+  holder.appendChild(video);
+  item.previewed=false;button.textContent="Video loaded — play it fully";
+  video.addEventListener("ended",()=>{
+   item.previewed=true;button.textContent="Video watched — approval enabled";
+   status("shortStatus","Short "+item.num+" पूरा देखा गया। अब अलग platform approval दे सकते हैं।","ok");
+  },{once:true});
+  status("shortStatus","Short "+item.num+" का actual MP4 preview loaded। Approval के लिए पूरा video play करें।","ok");
+ }catch(e){button.disabled=false;button.textContent="Preview Video";status("shortStatus",e.message,"err");}
+}
+async function loadShorts(){
+ try{
+  const rel=await getRelease(),assets=rel.assets||[],sidecars=assets.filter(a=>/^short_\d+_metadata\.json$/i.test(a.name));
+  if(!sidecars.length)throw new Error("short_XX_metadata.json नहीं मिला। पहले Shorts rendering पूरा करें।");
+  const cards=[];for(const a of sidecars){const meta=JSON.parse(await assetText(a)),m=a.name.match(/short_(\d+)_metadata\.json/i),num=m?m[1]:"",zip=assets.find(z=>z.name.toLowerCase()===("short_"+num+"_package.zip").toLowerCase());cards.push({num,meta,zip,previewed:false});}
+  const box=$("shortCards");box.innerHTML="";
+  for(const item of cards){
+   const div=document.createElement("div");div.className="asset";
    const title=document.createElement("h3");title.textContent="Short "+item.num+" — "+(item.meta.title||"Untitled");div.appendChild(title);
    const desc=document.createElement("p");desc.textContent=item.meta.description||"";div.appendChild(desc);
    const time=document.createElement("p");time.className="hint";time.textContent="Source time: "+Number(item.meta.start_seconds||0).toFixed(2)+"s – "+Number(item.meta.end_seconds||0).toFixed(2)+"s";div.appendChild(time);
