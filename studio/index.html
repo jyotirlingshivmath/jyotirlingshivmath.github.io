@@ -4,11 +4,12 @@
 <style>
 :root{color-scheme:dark;--bg:#111722;--panel:#1a2432;--panel2:#202e40;--line:#34465c;--ink:#edf3fb;--muted:#a9b7c9;--gold:#e7bb64;--green:#7dd3a6;--red:#f49a9a;--blue:#93c5fd}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}header{padding:24px max(20px,calc((100vw - 1180px)/2));background:linear-gradient(120deg,#1b2b40,#111722);border-bottom:1px solid var(--line)}header h1{margin:0 0 4px;font-size:25px;color:var(--gold)}header p{margin:0;color:var(--muted)}main{max-width:1180px;margin:22px auto;padding:0 18px 50px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:14px 0 8px;color:var(--gold)}label{display:block;color:var(--muted);font-size:13px;margin:0 0 5px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:#0e1621;color:var(--ink);padding:10px 11px;font:inherit}input[type=checkbox]{width:auto;accent-color:#d7ad5b}textarea{min-height:94px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.wide{grid-column:1/-1}button{border:0;border-radius:8px;background:#d1a64e;color:#151923;font-weight:700;padding:10px 15px;cursor:pointer;margin:8px 6px 0 0}button.secondary{background:#354961;color:var(--ink)}button:disabled{opacity:.48;cursor:not-allowed}.status{padding:11px 12px;border-radius:8px;background:#101a26;border:1px solid var(--line);margin-top:10px;color:var(--muted);white-space:pre-wrap}.status.ok{border-color:#3b8063;color:var(--green)}.status.err{border-color:#85484e;color:var(--red)}.hint{color:var(--muted);font-size:13px}.tick{display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:var(--ink)}.preview{max-width:100%;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;margin-top:12px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#293c50;color:var(--blue);font-size:12px}a{color:var(--blue)}.asset{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:9px 0}.hidden{display:none!important}.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header{padding:20px}}
-</style></head><body>
+</style><!-- Mobile-first workflow: schedule in YouTube app, then update this existing broadcast from Creator Studio. -->
+</head><body>
 <header><h1>Jyotirling Creator Studio</h1><p>एक स्वतंत्र नियंत्रण केंद्र — YouTube Live, Thumbnails, Shorts और Facebook Reels</p></header>
 <main>
 <section class="panel"><div class="toprow"><h2>1. सुरक्षित GitHub कनेक्शन</h2><span class="tag">GitHub Pages Dashboard</span></div>
-<p class="hint">Fine-grained token केवल इस browser session की memory में रहेगा। यह localStorage या किसी file में save नहीं होगा। Token ChatGPT या किसी अन्य व्यक्ति को न भेजें।</p>
+<p class="hint">Token इस browser के इसी device पर save रहेगा और अगली बार अपने-आप connect होगा। यह GitHub Repository या किसी file में upload नहीं होगा। केवल अपने निजी computer/browser पर इस्तेमाल करें; shared computer पर Clear token दबाएँ।</p>
 <div class="grid"><div class="field"><label>Fine-grained GitHub token</label><input id="pat" type="password" autocomplete="off" placeholder="github_pat_…"></div><div class="field"><label>Repository</label><input value="lettermanagementorthosgpgi-coder/jyotirling-creator-studio" readonly></div></div>
 <button id="connect">Connect and verify</button><button id="disconnect" class="secondary">Clear token</button><div id="connection" class="status">Not connected.</div></section>
 
@@ -16,25 +17,27 @@
 <p class="hint">AI Manager के approved master design का उपयोग होगा। पहले thumbnail preview बनेगा। आपकी स्पष्ट approval के बाद ही Live Broadcast workflow चलेगा।</p>
 <div class="grid">
 <div class="field"><label>Programme</label><select id="programme"><option value="bhagavad_gita">भगवद्गीता</option><option value="shiv_puran">शिव पुराण</option></select></div>
-<div class="field"><label>Request ID</label><input id="requestId" readonly placeholder="स्वतः बनेगा"></div>
-<div class="field wide"><label>आज का पूरा पाठ / Lesson — Copy-Paste करें</label><textarea id="topic" rows="6" maxlength="20000" placeholder="यहाँ आज का पूरा पाठ/लेसन Copy-Paste करें। AI इसी पाठ के आधार पर SEO बनाएगा।"></textarea><p class="hint">पूरा पाठ अधिकतम 20,000 अक्षरों तक paste करें। AI केवल इसी पाठ से SEO बनाएगा; शास्त्रों की अलग online खोज या PDF sync नहीं होगी।</p></div>
-<div class="field"><label>Thumbnail Tiny Title / Hook</label><input id="tinyTitle" maxlength="180" placeholder="छोटा, विषय-विशिष्ट शीर्षक"></div>
+<div class="field"><label>Latest Preview Request ID (स्वतः चुना जाएगा)</label><input id="requestId" value="" placeholder="Resume Latest Preview दबाने पर अपने-आप भरेगा"></div>
+<div class="field wide"><label>पूरा पाठ या शास्त्र-संदर्भ / Lesson Reference</label><textarea id="topic" rows="4" maxlength="20000" placeholder="पूरा पाठ paste करें; या गीता के लिए लिखें: भगवद्गीता अध्याय 4 श्लोक 15"></textarea><p class="hint">पूरा पाठ paste करें; या गीता के लिए अध्याय और श्लोक संख्या लिखें। शिव पुराण में पूरा पाठ देने के बजाय केवल प्रसंग लिख सकते हैं, जैसे: भगवान शिव द्वारा शंखचूर्ण का वध। नीचे Thumbnail Subject में संहिता/खंड/अध्याय का संदर्भ ज्यों का त्यों लिखें; AI उसी अध्याय में प्रसंग खोजकर पुष्टि करेगा।</p></div>
+<div class="field"><label>गीता अध्याय संख्या</label><input id="gitaChapter" type="number" min="1" max="18" placeholder="उदा. 2"></div><div class="field"><label>श्लोक प्रारंभ</label><input id="gitaVerseStart" type="number" min="1" placeholder="उदा. 30"></div><div class="field"><label>श्लोक समाप्त</label><input id="gitaVerseEnd" type="number" min="1" placeholder="उदा. 36"></div><p class="hint wide">भगवद्गीता में अध्याय और श्लोक-सीमा भरें। दोनों कार्यक्रमों में AI तीन SEO Title और तीन Tiny Title विकल्प बनाएगा। पहले SEO Title चुनें; उसी स्थान पर विकल्प बदलकर Tiny Title चुनें या अपना लिखें। SEO Title का प्रारूप: “BhagvadGita | [Main Subject] | Mahant Rajesh Kumar Tiwari” — Main Subject अधिकतम 57 characters। Thumbnail पर केवल Tiny Subject/Hook रहेगा, पूरा SEO Title नहीं।</p><div class="field wide"><label>YouTube Live Title — AI स्वतः बनाएगा</label><input id="liveTitle" maxlength="100" readonly placeholder="AI द्वारा Preview के दौरान तैयार होगा"></div>
+<input id="tinyTitle" type="hidden">
 <div class="field"><label>Thumbnail Subject / नीचे का विवरण</label><input id="subject" maxlength="180" placeholder="अध्याय / श्लोक / कथा विवरण"></div>
 <div class="field"><label>Live की तारीख (भारत समय)</label><input id="date" type="date"></div>
-<div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
+<div class="field"><label>स्वतः निर्धारित Live समय (भारत समय)</label><input id="time" type="time" readonly aria-readonly="true" placeholder="पहले तारीख चुनें"><p class="hint">समय Programme और चुनी गई तारीख के दिन के अनुसार अपने-आप तय होगा। बदलना हो तो YouTube App में बदलें।</p></div>
+<div class="field wide"><label>Mobile से बनाए गए YouTube Scheduled Live का URL या Broadcast ID</label><textarea id="mobileBroadcastId" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-height:58px;resize:vertical;user-select:text;-webkit-user-select:text;pointer-events:auto" placeholder="यहाँ YouTube Live URL या Broadcast ID टाइप / Paste करें"></textarea><p class="hint">पहले YouTube मोबाइल App में Live → Schedule for later से Live बनाएं। फिर उसका URL यहाँ डालें। Dashboard उसी Broadcast में Title, Description, Tags और Thumbnail अपडेट करेगा; नया Broadcast नहीं बनाएगा।</p></div>
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
-<div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
+
 </div>
-<button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
-<div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
-<div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Schedule YouTube Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
+<button id="makeThumb">Generate Thumbnail Preview</button><button id="resumePreview" class="secondary" type="button">Resume Latest Preview</button><div id="thumbStatus" class="status">सबसे नया बना Preview खोलने के लिए Resume Latest Preview दबाएँ।</div>
+<div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p><div id="titleChoices" class="asset"><h3 id="choiceHeading">AI के तीन SEO Title विकल्प</h3><p class="hint" id="choiceInstructions">AI की पहली पसंद पहचान के लिए बताई जाएगी। किसी एक Title पर टिक करें।</p><div id="titleOptions"></div><p class="hint" id="titleRecommendation"></p></div></div>
+<div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Update Mobile Scheduled Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
 </section>
 
 <section class="panel"><h2>3. Shorts — SBV research और rendering</h2>
 <p class="hint">पहले इसी Repository के GitHub Release में एक SBV फ़ाइल जोड़ें। उसी Release में बाद में source.mp4 भी रखें। पुराने Live Repository की Release यहां इस्तेमाल नहीं होगी।</p>
-<div class="grid"><div class="field"><label>Creator Studio Release Tag</label><input id="releaseTag" placeholder="उदा. pravachan-2026-12-03"></div><div class="field"><label>अधिकतम Shorts</label><select id="shortCount"><option>5</option><option>7</option><option selected>10</option></select></div><div class="field"><label>न्यूनतम अवधि (सेकंड)</label><input id="minSec" type="number" value="50" min="50" max="180"></div><div class="field"><label>अधिकतम अवधि (सेकंड)</label><input id="maxSec" type="number" value="180" min="50" max="180"></div></div>
+<div class="grid"><div class="field"><label>Creator Studio Release Tag</label><input id="releaseTag" placeholder="उदा. pravachan-2026-12-03"></div><div class="field"><label>अधिकतम Shorts</label><select id="shortCount"><option>5</option><option>7</option><option selected>10</option></select></div><div class="field"><label>न्यूनतम अवधि (सेकंड)</label><input id="minSec" type="number" value="10" min="5" max="59"></div><div class="field"><label>अधिकतम अवधि (सेकंड)</label><input id="maxSec" type="number" value="60" min="6" max="60"></div></div>
 <button id="researchSbv">Research SBV and Create Manifest</button><button id="renderShorts" class="secondary">Render Shorts from Manifest</button><button id="openReleases" class="secondary">Open Creator Studio Releases</button>
-<div id="shortStatus" class="status">SBV से 50–180 सेकंड के पूर्ण विचार वाले Shorts बनेंगे। वास्तविक ज्ञान और व्यावहारिक उपयोगिता को प्राथमिकता मिलेगी; गुणवत्ता कम होने पर संख्या कम रह सकती है।</div><hr><h3>Individual Short Approval Queue</h3>
+<div id="shortStatus" class="status">SBV research और rendering अलग-अलग steps हैं।</div><hr><h3>Individual Short Approval Queue</h3>
 <p class="hint">हर Short को अलग से approval देकर YouTube या Facebook queue में भेजें। कोई Short स्वतः queue में नहीं जाएगा।</p><button id="loadShorts" class="secondary">Load Release Shorts</button><div id="shortCards"></div>
 </section>
 
@@ -44,8 +47,10 @@
 (() => {
 "use strict";
 const OWNER="lettermanagementorthosgpgi-coder", REPO="jyotirling-creator-studio", API="https://api.github.com";
+const TOKEN_STORAGE_KEY="jyotirling_creator_studio_github_token_v1";
 let token="", activePreview=null, liveRunSubmitted=false;
 const $=id=>document.getElementById(id);
+const escapeHtml=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 const status=(id,msg,kind="")=>{$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");};
 const authHeaders=(extra={})=>({...extra,Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"});
 async function api(path,options={}){
@@ -56,58 +61,244 @@ async function api(path,options={}){
 }
 async function connect(){
  const candidate=$("pat").value.trim();if(!candidate){status("connection","Token भरें।","err");return;}token=candidate;
- try{const data=await api("/repos/"+OWNER+"/"+REPO);await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/research-sbv.yml");status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Repository access and Actions workflow read access verified. Dispatch write access is confirmed when a workflow is started.","ok");}
- catch(e){token="";const msg=e.message.includes("GitHub API 403")?"GitHub repository access मिला, लेकिन Actions workflow access नहीं मिला। इस repository के Fine-grained PAT में Actions: Read and write जाँचें।\n"+e.message:e.message;status("connection",msg,"err");}
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);localStorage.setItem(TOKEN_STORAGE_KEY,candidate);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Token इस browser में save हो गया। अगली बार अपने-आप connect होगा।","ok");resumeActiveSbvResearch();}
+ catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);status("connection",e.message,"err");}
 }
-function clearToken(){token="";$("pat").value="";status("connection","Token cleared from this page's memory.");}
-async function dispatch(file,inputs){try{return await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}catch(e){if(e.message.includes("GitHub API 403"))throw new Error("Workflow Dispatch अस्वीकृत (403)। Repository token में Actions: Read and write permission और इसी repository का access जाँचें। Repository access अकेले पर्याप्त नहीं है।\n"+e.message);throw e;}}
+function clearToken(){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token इस browser से clear कर दिया गया।");}
+async function restoreSavedToken(){
+ const saved=localStorage.getItem(TOKEN_STORAGE_KEY);if(!saved)return;
+ token=saved;$("pat").value=saved;status("connection","Saved token मिल गया। GitHub connection verify हो रहा है…");
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Saved token automatically restored.","ok");resumeActiveSbvResearch();}
+ catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token अब मान्य नहीं है। कृपया नया token Connect करें।\n"+e.message,"err");}
+}
+async function dispatch(file,inputs){return api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function waitRun(file,after,statusId,timeout=240000){
- const started=Date.now();
+async function waitRun(file,after,statusId,timeout=240000,singleCheck=false){
+ const started=Date.now();let lastMessage="";
+ const labels=[
+  [/Set up job/i,"GitHub job तैयार करना"],
+  [/checkout/i,"Repository का code प्राप्त करना"],
+  [/setup-python/i,"Python environment तैयार करना"],
+  [/Install SBV Creator dependencies/i,"SBV Creator की आवश्यक libraries install करना"],
+  [/Install SBV dependencies/i,"SBV की आवश्यक libraries install करना"],
+  [/Download and validate one SBV/i,"Release से SBV डाउनलोड करना और file जाँचना"],
+  [/Run SBV validation tests/i,"SBV validation tests चलाना"],
+  [/Research complete SBV with OpenAI/i,"OpenAI से पूरी SBV का अध्ययन और Shorts का चयन"],
+  [/Validate the manifest contract/i,"JSON Manifest के format और सभी नियम जाँचना"],
+  [/Add or replace only shorts_manifest.json/i,"Release में shorts_manifest.json बनाना / पुरानी file बदलना"],
+  [/Retain research report/i,"Research report को Release में सुरक्षित करना"],
+  [/cleanup|Complete job|Post Run/i,"अंतिम सफाई और workflow बंद करना"],
+  [/Configure GitHub Pages/i,"GitHub Pages configure करना"],
+  [/Upload dashboard site/i,"Dashboard files upload करना"],
+  [/Deploy dashboard/i,"Dashboard को live deploy करना"],
+  [/Run Facebook safety and storage tests/i,"Facebook safety और storage tests चलाना"],
+  [/Compile all copied Python source files/i,"Python files की syntax जाँचना"],
+  [/Syntax-check local dashboard JavaScript/i,"Dashboard JavaScript की syntax जाँचना"],
+  [/Run SBV Creator tests/i,"SBV Creator के tests चलाना"],
+  [/Test Shiva Purana online chapter/i,"Shiva Purana chapter-source verification test"],
+  [/Run AI Manager tests/i,"AI Manager tests चलाना"],
+  [/Render both approved master templates/i,"दोनों approved thumbnail templates जाँचना"]
+ ];
+ const hindiStep=name=>{const found=labels.find(([re])=>re.test(name||""));return found?found[1]:(name||"GitHub workflow step");};
+ const stepMark=step=>step.status==="completed"?(step.conclusion==="success"?"✓":step.conclusion==="skipped"?"—":"✕"):step.status==="in_progress"?"▶":"…";
  while(Date.now()-started<timeout){
   const q=await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/runs?branch=main&event=workflow_dispatch&per_page=10");
   const run=(q.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=after-15000);
-  if(run){status(statusId,"GitHub Actions: "+run.status+(run.conclusion?" / "+run.conclusion:"")+"\nRun #"+run.run_number+" — "+run.html_url);
-   if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}}
-  else status(statusId,"Workflow start होने की प्रतीक्षा…");
+  if(run){
+   let detail="GitHub Actions: "+(run.status==="completed"?"कार्य पूरा":run.status==="in_progress"?"कार्य चल रहा है":"कार्य queue में है")+
+    "\nRun #"+run.run_number+" | Release Tag: "+($("releaseTag")?.value?.trim()||"")+
+    "\n"+run.html_url;
+   try{
+    const jobs=await api("/repos/"+OWNER+"/"+REPO+"/actions/runs/"+run.id+"/jobs?per_page=20");
+    const allJobs=jobs.jobs||[];
+    const job=allJobs.find(j=>j.status==="in_progress")||allJobs.find(j=>j.conclusion==="failure")||allJobs[allJobs.length-1];
+    if(job){
+     const steps=job.steps||[];
+     const active=steps.find(x=>x.status==="in_progress");
+     const failed=steps.find(x=>x.conclusion==="failure");
+     const current=active||failed||steps.filter(x=>x.status==="completed").slice(-1)[0];
+     const heading=active?"अभी चल रहा है: ":failed?"यह चरण असफल हुआ: ":"अंतिम पूरा चरण: ";
+     const checklist=steps.map(x=>stepMark(x)+" "+hindiStep(x.name)+(x.status==="in_progress"?" — जारी है":x.status==="completed"?(x.conclusion==="success"?" — सफल":x.conclusion==="skipped"?" — छोड़ा गया":" — "+(x.conclusion||"समाप्त")):" — प्रतीक्षा में")).join("\n");
+     detail=(active||failed?heading:"प्रगति: ")+(current?hindiStep(current.name):"GitHub job शुरू हो रहा है")+
+      "\nJob: "+job.name+" | "+job.status+(job.conclusion?" / "+job.conclusion:"")+
+      "\n\nचरण-दर-चरण स्थिति:\n"+checklist+
+      "\n\nRun #"+run.run_number+" | "+run.html_url;
+    }
+   }catch(e){detail="Workflow चल रहा है। सभी चरणों की जानकारी लेने में अस्थायी समस्या है।\n"+run.html_url;}
+   if(detail!==lastMessage){status(statusId,detail);lastMessage=detail;}
+   if(singleCheck)return run;
+   if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}
+  }else{
+   const msg="GitHub को workflow start करने की पुष्टि की प्रतीक्षा…";
+   if(msg!==lastMessage){status(statusId,msg);lastMessage=msg;}
+  }
   await sleep(5000);
  }
  throw new Error("Workflow अभी पूरा नहीं हुआ। GitHub Actions में status देखें।");
 }
+async function resumeActiveSbvResearch(){
+ try{
+  const q=await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/research-sbv.yml/runs?branch=main&event=workflow_dispatch&per_page=5");
+  const run=(q.workflow_runs||[]).find(x=>x.status==="in_progress");
+  if(run)await waitRun("research-sbv.yml",Date.parse(run.created_at),"shortStatus",10000,true);
+ }catch(e){console.warn("Could not resume active SBV progress:",e);}
+}
 function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
-function fields(){return {request_id:$("requestId").value.trim(),programme:$("programme").value,topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:"",verse_start:"",verse_end:"",date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:$("playlist").value.trim(),khanda_name:"",section_index:"",source_text:$("topic").value};}
-function validate(){const x=fields();if(!x.topic||!x.tiny_title||!x.subject)throw new Error("पूरा पाठ, आपका Hook और Thumbnail पर दिखने वाला Lesson नाम भरें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
+const PLAYLISTS={bhagavad_gita:"PLT3G-EjFKuSs",shiv_puran:"PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3"};
+function automaticLiveTime(programme,dateValue){if(!dateValue)return "";if(programme==="bhagavad_gita")return "20:00";if(programme==="shiv_puran"){const parts=dateValue.split("-").map(Number);if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return "";const weekday=new Date(Date.UTC(parts[0],parts[1]-1,parts[2])).getUTCDay();return weekday===0?"10:30":"07:45";}return "";}
+function refreshAutomaticTime(){ $("time").value=automaticLiveTime($("programme").value,$("date").value);}
+function fields(){const programme=$("programme").value,date=$("date").value,time=automaticLiveTime(programme,date);$("time").value=time;let topic=$("topic").value.trim(),chapter=$("gitaChapter").value.trim(),verse_start=$("gitaVerseStart").value.trim(),verse_end=$("gitaVerseEnd").value.trim();if(programme==="bhagavad_gita"){const match=topic.match(/(?:adhyay|अध्याय)\s*(\d+).*?(?:shlok|श्लोक)\s*(\d+)(?:\s*(?:-|–|to|से)\s*(\d+))?/i);if(match&&topic.length<=100){chapter=chapter||match[1];verse_start=verse_start||match[2];verse_end=verse_end||match[3]||match[2];topic="";$("gitaChapter").value=chapter;$("gitaVerseStart").value=verse_start;$("gitaVerseEnd").value=verse_end;$("topic").value="";}}let subject=$("subject").value.trim();if(programme==="bhagavad_gita"&&chapter&&verse_start&&verse_end){subject="अध्याय "+chapter+" | श्लोक "+(Number(verse_start)===Number(verse_end)?verse_start:verse_start+"–"+verse_end);$("subject").value=subject;}return {request_id:$("requestId").value.trim(),programme,live_title:$("liveTitle").value.trim(),topic,tiny_title:$("tinyTitle").value.trim(),subject,chapter_details:subject,chapter,verse_start,verse_end,date,time,privacy:$("privacy").value,playlist_id:PLAYLISTS[programme]||"",khanda_name:activePreview?.khanda_name||"",section_index:activePreview?.section_index||"",source_text:topic};}
+function validate(){const x=fields();if(x.live_title.length>100)throw new Error("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।");if(x.programme==="shiv_puran"&&(!x.topic||!x.subject))throw new Error("शिव पुराण के लिए पूरा पाठ और Thumbnail Subject भरें।");if(x.programme==="bhagavad_gita"){if(!x.chapter||!x.verse_start||!x.verse_end)throw new Error("भगवद्गीता के लिए अध्याय संख्या और श्लोक प्रारंभ/समाप्त भरें।");const counts=[47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];const c=Number(x.chapter),a=Number(x.verse_start),b=Number(x.verse_end);if(!Number.isInteger(c)||c<1||c>18||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>counts[c-1])throw new Error("भगवद्गीता अध्याय या श्लोक सीमा सही नहीं है।");}if(x.tiny_title.length>30)throw new Error("Thumbnail Tiny Subject अधिकतम 30 characters रखें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
 async function previewFile(path){
  const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
  if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);encoded=blob.content;}
  const raw=atob(encoded.replace(/\s/g,"")),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  return URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
 }
+async function resumeExistingPreview(){
+ try{
+  $("resumePreview").disabled=true;
+  status("thumbStatus","सबसे नया पूरा Preview खोजा जा रहा है…");
+  const directory=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails");
+  if(!Array.isArray(directory))throw new Error("Generated Preview सूची उपलब्ध नहीं है।");
+  const candidates=directory
+   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name))
+   .sort((a,b)=>b.name.localeCompare(a.name));
+  if(!candidates.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
+  let id="",original=null,metaResponse=null;
+  for(const candidate of candidates){
+   const candidateId=candidate.name.slice(0,-".metadata.json".length);
+   try{
+    const pair=await Promise.all([
+     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".json"),
+     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name),
+     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".png")
+    ]);
+    id=candidateId;original=pair[0];metaResponse=pair[1];break;
+   }catch(_){continue;}
+  }
+  if(!id)throw new Error("सबसे नया कोई पूर्ण Preview (JSON और Thumbnail सहित) नहीं मिला।");
+  $("requestId").value=id;
+  const decodeFile=async response=>{
+   let encoded=response.content;
+   if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+response.sha);encoded=blob.content;}
+   const raw=atob(encoded.replace(/\\s/g,""));
+   const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+   return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  const originalData=await decodeFile(original),metadata=await decodeFile(metaResponse);
+  const req=originalData.request||{},programme=originalData.programme||"";
+  const titleOptions=metadata.title_options||originalData.title_options||[];
+  const tinyOptions=metadata.tiny_title_options||originalData.tiny_title_options||[];
+  if(!titleOptions.length||!tinyOptions.length)throw new Error("इस Request ID के साथ SEO/Tiny Title विकल्प नहीं मिले।");
+  const selected=originalData.selected_title||req.selected_title||originalData.generated_title||metadata.title||titleOptions[0];
+  const tiny=originalData.tiny_title||metadata.thumbnail_hook||tinyOptions[0];
+  const subject=originalData.subject||req.chapter_details||"";
+  $("programme").value=programme;
+  $("topic").value=req.topic||req.source_text||"";
+  $("gitaChapter").value=req.chapter||"";
+  $("gitaVerseStart").value=req.verse_start||"";
+  $("gitaVerseEnd").value=req.verse_end||"";
+  $("subject").value=subject;
+  $("liveTitle").value=selected;
+  $("tinyTitle").value=tiny;
+  $("date").value=req.date||"";
+  $("privacy").value=req.privacy||"public";
+  $("requestId").value=id;
+  refreshAutomaticTime();
+  activePreview={request_id:id,programme,live_title:selected,selectedTitle:selected,tiny_title:tiny,title_options:titleOptions,tiny_title_options:tinyOptions,tiny_recommended_index:Number(metadata.recommended_tiny_title_index)||0,manifest:metadata,subject,topic:req.topic||req.source_text||"",chapter_details:subject,chapter:req.chapter||"",verse_start:req.verse_start||"",verse_end:req.verse_end||"",khanda_name:req.khanda_name||originalData.khanda_name||"",section_index:req.section_index||originalData.section_index||"",date:req.date||"",time:req.time||"",playlist_id:req.playlist_id||""};
+  $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+id+".png");
+  $("previewInfo").textContent="सबसे नया Preview पुनः खोला गया: "+id+" — नया AI/Thumbnail workflow नहीं चलाया गया।";
+  $("titleOptions").innerHTML='<p class="hint">पहले से चुना गया SEO Title:</p><p><b>'+escapeHtml(selected)+'</b></p><p class="hint">पहले से लगा Tiny Title:</p><p><b>'+escapeHtml(tiny)+'</b></p>';
+  $("titleRecommendation").textContent="यह वही सुरक्षित Preview है। आगे बढ़ने के लिए Thumbnail जाँचकर approval दें।";
+  $("choiceHeading").textContent="पहले से तैयार SEO और Tiny Title";
+  $("choiceInstructions").textContent="पुराना Preview फिर से उपयोग हो रहा है; कोई नया Generate नहीं होगा।";
+  $("previewBox").classList.remove("hidden");
+  $("approvalArea").classList.remove("hidden");
+  $("approveThumb").checked=false;
+  $("scheduleLive").disabled=true;
+  status("thumbStatus","सबसे नया Preview restore हो गया। Thumbnail और Programme जाँचें, approval दें और Broadcast ID डालकर आगे बढ़ें।","ok");
+ }catch(e){status("thumbStatus",e.message,"err");}
+ finally{$("resumePreview").disabled=false;}
+}
 async function makeThumbnail(){
  try{
   const x=validate();$("requestId").value=newRequestId();x.request_id=$("requestId").value;
   $("makeThumb").disabled=true;$("scheduleLive").disabled=true;$("previewBox").classList.add("hidden");$("approvalArea").classList.add("hidden");
-  const started=Date.now();status("thumbStatus","Thumbnail preview workflow शुरू हो रहा है…");
-  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id});
+  const started=Date.now();status("thumbStatus","AI तीन SEO Title और तीन Tiny Title विकल्प तैयार कर रहा है…");
+  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,live_title:x.live_title,tiny_title:"",gita_chapter:x.chapter,gita_verse_start:x.verse_start,gita_verse_end:x.verse_end,subject:x.subject,topic:x.topic,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id});
   const run=await waitRun("create-thumbnail.yml",started,"thumbStatus");
-  $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+x.request_id+".png");
+  const manifestPath="studio/generated-thumbnails/"+x.request_id+".metadata.json";
+  const manifestResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+manifestPath);
+  const raw=atob(manifestResponse.content.replace(/\\s/g,""));
+  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  const manifest=JSON.parse(new TextDecoder().decode(bytes));
+  const options=manifest.title_options||[], tinyOptions=manifest.tiny_title_options||[];
+  if(options.length!==3||tinyOptions.length!==3)throw new Error("तीन SEO Title और तीन Tiny Title विकल्प manifest में नहीं मिले।");
+  const recommended=Number(manifest.recommended_title_index)||0;
+  const tinyRecommended=Number(manifest.recommended_tiny_title_index)||0;
+  if(![0,1,2].includes(recommended)||![0,1,2].includes(tinyRecommended))throw new Error("AI recommendation index गलत है।");
+  $("liveTitle").value="";
+  $("choiceHeading").textContent="AI के तीन SEO Title विकल्प";
+  $("choiceInstructions").textContent="AI की पहली पसंद पर विशेष निशान है। अपना पसंदीदा SEO Title चुनें। चयन करते ही अगला चरण खुलेगा।";
+  $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="seoTitleChoice" value="'+i+'"><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+escapeHtml(title)+'<br><small>'+title.length+' characters</small></span></label>').join("");
+  $("titleRecommendation").textContent="AI की पहली पसंद: "+options[recommended]+" — "+(manifest.recommended_title_reason||"विषय की स्पष्टता और दर्शक की जिज्ञासा के आधार पर।");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
-  $("previewBox").classList.remove("hidden");$("approvalArea").classList.remove("hidden");$("approveThumb").checked=false;
-  activePreview={request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name};
-  status("thumbStatus","Thumbnail तैयार। पूरा चित्र देखकर जाँचें।","ok");
+  activePreview={request_id:x.request_id,programme:x.programme,live_title:"",selectedTitle:"",tiny_title:"",title_options:options,tiny_title_options:tinyOptions,tiny_recommended_index:tinyRecommended,manifest,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name,section_index:x.section_index,date:x.date,time:x.time,playlist_id:x.playlist_id};
+  $("previewBox").classList.remove("hidden");
+  $("titleOptions").querySelectorAll('input[name="seoTitleChoice"]').forEach(el=>el.addEventListener("change",()=>showTinyChoices(Number(el.value))));
+  status("thumbStatus","SEO Title विकल्प तैयार। एक विकल्प चुनें।","ok");
  }catch(e){status("thumbStatus",e.message,"err");}finally{$("makeThumb").disabled=false;}
+}
+function showTinyChoices(index){
+ if(!activePreview)return;
+ const chosen=activePreview.title_options[index];
+ activePreview.selectedTitle=chosen;activePreview.live_title=chosen;
+ $("liveTitle").value=chosen;
+ status("thumbStatus","SEO Title Updated — अब Tiny Title के तीन विकल्पों में से एक चुनें।","ok");
+ $("choiceHeading").textContent="अब Tiny Title चुनें";
+ $("choiceInstructions").textContent="SEO Title Updated: "+chosen+"। अब Thumbnail पर दिखने वाला Tiny Title चुनें। AI की पहली पसंद पर निशान है।";
+ const options=activePreview.tiny_title_options, recommended=activePreview.tiny_recommended_index;
+ $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="tinyTitleChoice" value="'+i+'"><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+escapeHtml(title)+'<br><small>'+title.length+'/30 characters</small></span></label>').join("")+
+ '<div class="field"><label for="tinyCustom">यदि तीनों पसंद न हों, अपना Tiny Title लिखें (अधिकतम 30 characters)</label><input id="tinyCustom" maxlength="30" placeholder="अपना Tiny Title लिखें"><button id="useCustomTiny" type="button" class="secondary">Use My Tiny Title</button></div>';
+ $("titleRecommendation").textContent="AI की पहली पसंद: "+options[recommended]+" — "+(activePreview.manifest.recommended_tiny_title_reason||"सबसे स्पष्ट और प्रभावी संक्षिप्त संदेश।");
+ $("titleOptions").querySelectorAll('input[name="tinyTitleChoice"]').forEach(el=>el.addEventListener("change",()=>finalizeTinyTitle(options[Number(el.value)])));
+ $("useCustomTiny").addEventListener("click",()=>finalizeTinyTitle($("tinyCustom").value.trim()));
+}
+async function finalizeTinyTitle(value){
+ try{
+  const tiny=String(value||"").trim();
+  if(!tiny)throw new Error("Tiny Title चुनें या अपना Tiny Title लिखें।");
+  if(tiny.length>30)throw new Error("Tiny Title अधिकतम 30 characters का होना चाहिए।");
+  if(!activePreview||!activePreview.selectedTitle)throw new Error("पहले SEO Title चुनें।");
+  $("titleOptions").querySelectorAll("input,button").forEach(el=>el.disabled=true);
+  const started=Date.now();status("thumbStatus","Tiny Title चुना गया। Thumbnail उसी चयन से तैयार हो रहा है…");
+  await dispatch("render-selected-thumbnail.yml",{request_id:activePreview.request_id,selected_title:activePreview.selectedTitle,tiny_title:tiny});
+  const run=await waitRun("render-selected-thumbnail.yml",started,"thumbStatus",240000);
+  activePreview.tiny_title=tiny;$("tinyTitle").value=tiny;
+  $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+activePreview.request_id+".png");
+  $("previewInfo").textContent="Request: "+activePreview.request_id+" | "+run.html_url;
+  $("approvalArea").classList.remove("hidden");$("approveThumb").checked=false;
+  $("titleOptions").innerHTML='<p class="hint">SEO Title Updated: '+escapeHtml(activePreview.selectedTitle)+'</p><p><b>Tiny Title Updated:</b> '+escapeHtml(tiny)+'</p>';
+  $("titleRecommendation").textContent="दोनों चयन सुरक्षित हैं। अब Thumbnail देखकर approval दें।";
+  status("thumbStatus","Tiny Title Updated — चुना हुआ Tiny Title Thumbnail में लगा दिया गया है।","ok");
+ }catch(e){status("thumbStatus",e.message,"err");$("titleOptions").querySelectorAll("input,button").forEach(el=>el.disabled=false);}
 }
 async function scheduleLive(){
  try{
+  const mobileId=$("mobileBroadcastId").value.trim();
+  if(!mobileId)throw new Error("पहले YouTube मोबाइल App में Scheduled Live बनाएं और उसका URL या Broadcast ID यहाँ डालें। उसके बाद ही Live Update होगा।");
   const x=validate();if(!activePreview)throw new Error("पहले नया thumbnail preview बनाएं।");
   if(!$("approveThumb").checked)throw new Error("Thumbnail approval checkbox चुनें।");
-  for(const k of ["request_id","programme","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
+  if(!activePreview.tiny_title)throw new Error("पहले Tiny Title चुनें।");
+  for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name","section_index","date","time","playlist_id"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
-  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true"});
+  if(!activePreview.selectedTitle||!activePreview.title_options.includes(activePreview.selectedTitle))throw new Error("तीन SEO विकल्पों में से एक Title चुनें।");
+   await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId,selected_title:activePreview.selectedTitle});
   liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
   status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
- }catch(e){status("liveStatus",e.message,"err");$("scheduleLive").disabled=false;}
+ }catch(e){const msg=String(e?.message||e);if(/^Workflow failed \((?:failure|cancelled)\)\./.test(msg)){liveRunSubmitted=false;status("liveStatus",msg+"\nयह प्रयास असफल/रद्द होकर रुका। उसी Preview से सुरक्षित रूप से पुनः प्रयास किया जा सकता है।","err");}else{status("liveStatus",msg,"err");}$("scheduleLive").disabled=false;}
 }
 async function runAction(file,inputs,id,label){
  try{const started=Date.now();status(id,label+" workflow भेजा जा रहा है…");await dispatch(file,inputs);const run=await waitRun(file,started,id,300000);status(id,label+" सफल।\n"+run.html_url,"ok");}
@@ -166,24 +357,10 @@ async function previewShortVideo(item,holder,button){
 }
 async function loadShorts(){
  try{
-  const rel=await getRelease(),assets=rel.assets||[],sidecars=assets.filter(a=>/^short_\d+_metadata\.json$/i.test(a.name)),reportAsset=assets.find(a=>a.name==="sbv_review_report.json");
-  if(!sidecars.length&&!reportAsset)throw new Error("SBV ranking report या rendered Shorts metadata नहीं मिला। पहले SBV research चलाएं।");
+  const rel=await getRelease(),assets=rel.assets||[],sidecars=assets.filter(a=>/^short_\d+_metadata\.json$/i.test(a.name));
+  if(!sidecars.length)throw new Error("short_XX_metadata.json नहीं मिला। पहले Shorts rendering पूरा करें।");
   const cards=[];for(const a of sidecars){const meta=JSON.parse(await assetText(a)),m=a.name.match(/short_(\d+)_metadata\.json/i),num=m?m[1]:"",zip=assets.find(z=>z.name.toLowerCase()===("short_"+num+"_package.zip").toLowerCase());cards.push({num,meta,zip,previewed:false});}
   const box=$("shortCards");box.innerHTML="";
-  if(reportAsset){
-   try{
-    const report=JSON.parse(await assetText(reportAsset));
-    if(Array.isArray(report.selected)&&report.selected.length){
-     const rank=document.createElement("div");rank.className="asset";
-     const heading=document.createElement("h3");heading.textContent="AI Quality Ranking — "+report.selected.length+" selected Shorts";rank.appendChild(heading);
-     report.selected.forEach((entry,index)=>{
-      const line=document.createElement("p");line.textContent="Short "+(index+1)+" | "+Number(entry.quality_score||0).toFixed(2)+"/10 | "+(entry.title||"")+(entry.reason?" — "+entry.reason:"");rank.appendChild(line);
-     });
-     const note=document.createElement("p");note.className="hint";note.textContent="Ranking में वास्तविक ज्ञान, व्यावहारिक उपयोगिता, पूर्ण विचार और दर्शक-प्रासंगिकता को अंक दिए गए हैं।";rank.appendChild(note);
-     box.appendChild(rank);
-    }
-   }catch(e){status("shortStatus","Ranking report पढ़ने में समस्या: "+e.message);}
-  }
   for(const item of cards){
    const div=document.createElement("div");div.className="asset";
    const title=document.createElement("h3");title.textContent="Short "+item.num+" — "+(item.meta.title||"Untitled");div.appendChild(title);
@@ -203,7 +380,7 @@ async function loadShorts(){
    }
    box.appendChild(div);
   }
-  status("shortStatus",cards.length?cards.length+" Shorts metadata loaded. Video preview के बाद हर Short को अलग approve करें।":"AI ranking report loaded. Rendering के बाद actual Shorts preview और individual approval उपलब्ध होंगे।","ok");
+  status("shortStatus",cards.length+" Shorts metadata loaded. Video preview के बाद हर Short को अलग approve करें।","ok");
  }catch(e){status("shortStatus",e.message,"err");}
 }
 async function readQueue(path){
@@ -229,11 +406,12 @@ async function approveShort(item,datetime,platform,button){
   q.value.queue.push(base);await writeQueue(path,q.value,q.sha);button.textContent="Approved — queued";status("shortStatus","Short "+item.num+" "+platform.toUpperCase()+" queue में जोड़ दिया गया।","ok");
  }catch(e){button.disabled=false;status("shortStatus",e.message,"err");}
 }
-$("connect").onclick=connect;$("disconnect").onclick=clearToken;$("makeThumb").onclick=makeThumbnail;$("scheduleLive").onclick=scheduleLive;
+$("connect").onclick=connect; $("disconnect").onclick=clearToken; $("makeThumb").onclick=makeThumbnail; $("resumePreview").onclick=resumeExistingPreview; $("scheduleLive").onclick=scheduleLive; $("programme").addEventListener("change",refreshAutomaticTime); $("date").addEventListener("change",refreshAutomaticTime); refreshAutomaticTime();
 $("approveThumb").onchange=()=>{$("scheduleLive").disabled=!$("approveThumb").checked||!activePreview||liveRunSubmitted;};
-$("programme").onchange=()=>{const g=$("programme").value==="bhagavad_gita";$("chapter").disabled=false;["verseStart","verseEnd"].forEach(id=>$(id).disabled=!g);};$("programme").onchange();
-$("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
+// Removed obsolete chapter/verse handler: those controls are not present in this dashboard.
+$("researchSbv").onclick=()=>{const tag=$("releaseTag").value.trim();if(!tag){status("shortStatus","पहले Creator Studio Release Tag भरें। फिर SBV Research चलाएँ।","err");$("releaseTag").focus();return;}runAction("research-sbv.yml",{release_tag:tag,shorts_count:$("shortCount").value},"shortStatus","SBV research");};
 $("renderShorts").onclick=()=>runAction("render-shorts.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value,minimum_seconds:$("minSec").value,maximum_seconds:$("maxSec").value},"shortStatus","Shorts rendering");
 $("loadShorts").onclick=loadShorts;$("openReleases").onclick=()=>window.open("https://github.com/"+OWNER+"/"+REPO+"/releases","_blank","noopener");
+restoreSavedToken();
 })();
 </script></body></html>
