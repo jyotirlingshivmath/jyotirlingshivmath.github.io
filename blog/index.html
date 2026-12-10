@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jyotirling Blog Studio</title>
+<style>
+:root{color-scheme:light;--ink:#24211e;--muted:#706a62;--line:#e7dfd4;--paper:#fffdf9;--accent:#8a4b18;--soft:#f6eee4}
+*{box-sizing:border-box}body{margin:0;background:#f5f1eb;color:var(--ink);font:16px/1.55 system-ui,"Noto Sans Devanagari",sans-serif}
+header{background:#34271e;color:#fff;padding:25px max(22px,calc((100% - 1100px)/2))}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#e9d9c8}
+main{max-width:1100px;margin:26px auto;padding:0 18px;display:grid;gap:18px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 18px #3d2a1608}
+h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.upload{border:2px dashed #c9b49d;background:#fffaf3;padding:24px;border-radius:12px;text-align:center}
+input[type=file]{max-width:100%;margin:10px 0}button{background:var(--accent);color:white;border:0;border-radius:8px;padding:10px 16px;font-size:15px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}.stat{background:var(--soft);padding:9px 13px;border-radius:8px}.stat b{display:block;font-size:19px}
+textarea{width:100%;min-height:280px;border:1px solid var(--line);border-radius:10px;padding:14px;font:15px/1.7 inherit;resize:vertical;background:white}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.status{margin-top:10px;color:var(--muted);font-size:14px}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+</style></head>
+<body>
+<header><h1>ज्योतिर्लिंग Blog Studio</h1><p>SBV से ब्लॉग तैयार करने का स्वतंत्र कार्यक्षेत्र</p></header>
+<main>
+<section class="panel"><h2>1. SBV फ़ाइल चुनें</h2><p class="muted">अपने कंप्यूटर से Shorts सिस्टम की SBV फ़ाइल चुनें। फ़ाइल इसी ब्राउज़र में पढ़ी जाएगी; अभी कहीं अपलोड या प्रकाशित नहीं होगी।</p>
+<div class="upload"><p><a href="https://github.com/lettermanagementorthosgpgi-coder/jyotirling-blog-studio/blob/main/captions%20(2).sbv" target="_blank" rel="noopener">GitHub पर रखी SBV फ़ाइल खोलें / डाउनलोड करें</a></p><p class="muted">निजी repository होने के कारण GitHub में sign in करना पड़ सकता है। डाउनलोड करने के बाद नीचे फ़ाइल चुनें।</p><input id="file" type="file" accept=".sbv,text/plain"><div><button id="read" disabled>SBV पढ़ें</button></div><div id="status" class="status">अभी कोई फ़ाइल नहीं चुनी गई है।</div></div>
+<div id="stats" class="stats" hidden><div class="stat"><b id="blocks">0</b><span>Caption blocks</span></div><div class="stat"><b id="words">0</b><span>शब्द</span></div></div></section>
+<section class="panel"><h2>2. निकाला गया मूल पाठ</h2><p class="muted">यह मूल captions का क्रमबद्ध पाठ है। ब्लॉग रूपांतरण से पहले आप इसे जाँच सकते हैं।</p>
+<textarea id="output" placeholder="SBV पढ़ने के बाद मूल पाठ यहाँ दिखाई देगा…" readonly></textarea>
+<div class="actions"><button id="copy" disabled>पाठ कॉपी करें</button><button id="download" disabled>TXT डाउनलोड करें</button></div></section>
+<section class="panel"><h2>3. प्रारंभिक ब्लॉग अनुच्छेद</h2><p class="muted">यह केवल मूल captions को जोड़कर वाक्य-समाप्ति के स्थानों पर अनुच्छेद बनाता है। शब्दों का पुनर्लेखन या धार्मिक अर्थ में बदलाव नहीं करता। अंतिम संपादन आपकी समीक्षा के बाद होगा।</p><div class="actions"><button id="makeParagraphs" disabled>अनुच्छेद बनाएँ</button><button id="copyParagraphs" disabled>अनुच्छेद कॉपी करें</button><button id="downloadParagraphs" disabled>ब्लॉग TXT डाउनलोड करें</button></div><textarea id="paragraphOutput" placeholder="अनुच्छेद तैयार होने पर यहाँ दिखेंगे…" readonly></textarea><div id="paragraphStatus" class="status">पहले SBV पढ़ें।</div></section>
+<section class="panel"><h2>4. ब्लॉग संपादन और आपकी समीक्षा</h2><p class="muted">नीचे के बॉक्स में आप भाषा, वाक्य और अनुच्छेद स्वयं सुधार सकते हैं। मूल SBV और प्रारंभिक अनुच्छेद अलग सुरक्षित रहते हैं। श्लोक/मंत्र की शुद्धता मूल ग्रंथ से मिलाए बिना स्वतः प्रमाणित नहीं मानी जाएगी।</p><textarea id="editedDraft" placeholder="पहले प्रारंभिक अनुच्छेद बनाएँ; फिर यहाँ संपादन योग्य प्रति आएगी…"></textarea><div class="actions"><button id="loadDraft" disabled>प्रारंभिक अनुच्छेद यहाँ लाएँ</button><button id="copyEdited" disabled>संपादित पाठ कॉपी करें</button><button id="downloadEdited" disabled>संपादित ब्लॉग डाउनलोड करें</button><button id="markReviewed" disabled>मैंने समीक्षा कर ली</button></div><div id="reviewStatus" class="status">अभी समीक्षा शुरू नहीं हुई है।</div></section>
+
+<section class="panel"><h2>5. AI हिंदी भाषा-सुधार (सुझाव)</h2>
+<p class="muted">यह सुविधा सुरक्षित AI सेवा से जुड़ेगी। API key इस पेज में नहीं रखी जाएगी। पहले Cloudflare Worker को AI-SETUP.md के अनुसार deploy करें।</p>
+<label for="aiEndpoint">आपकी Cloudflare Worker URL</label>
+<input id="aiEndpoint" type="url" placeholder="https://jyotirling-blog-ai.YOUR-SUBDOMAIN.workers.dev" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:8px 0">
+<label for="aiToken">Worker access token (गुप्त token)</label><input id="aiToken" type="password" autocomplete="off" placeholder="Cloudflare secret BLOG_STUDIO_ACCESS_TOKEN" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:8px 0"><div class="actions"><button id="runAi" disabled>AI से भाषा-सुधार सुझाव बनाएँ</button><button id="copyAi" disabled>AI ड्राफ्ट कॉपी करें</button><button id="downloadAi" disabled>AI ड्राफ्ट डाउनलोड करें</button></div>
+<div id="aiStatus" class="status">पहले SBV पढ़ें और प्रारंभिक अनुच्छेद बनाएँ।</div>
+<textarea id="aiDraft" placeholder="AI द्वारा सुझाया गया नया ड्राफ्ट यहाँ आएगा…" readonly></textarea>
+<p class="muted">ध्यान दें: AI श्लोकों की प्रामाणिकता प्रमाणित नहीं करता। मूल पाठ से मिलान करके ही संपादित ड्राफ्ट में लें। AI परिणाम आपकी अनुमति के बिना मूल पाठ या संपादित ड्राफ्ट को नहीं बदलेगा।</p>
+</section>\n<section class="panel"><h2>अगला चरण</h2><p>अगले विकास चरण में इसी मूल पाठ से पूर्ण, अर्थ-सुरक्षित हिंदी ब्लॉग अनुच्छेद, फिर अलग-अलग भाषा संस्करण और SEO तैयार होंगे। प्रकाशन से पहले आपकी समीक्षा और स्वीकृति आवश्यक रहेगी।</p></section>
+</main><footer>Jyotirling Blog Studio · Shorts Creator से अलग परियोजना</footer>
+<script>
+const fileInput=document.getElementById('file'),readBtn=document.getElementById('read'),out=document.getElementById('output'),status=document.getElementById('status'),copyBtn=document.getElementById('copy'),downloadBtn=document.getElementById('download');
+let sourceName='captions',plainText='',paragraphText='';
+const makeParagraphsBtn=document.getElementById('makeParagraphs'),paragraphOut=document.getElementById('paragraphOutput'),copyParagraphsBtn=document.getElementById('copyParagraphs'),downloadParagraphsBtn=document.getElementById('downloadParagraphs'),paragraphStatus=document.getElementById('paragraphStatus');
+const editedDraft=document.getElementById('editedDraft'),loadDraftBtn=document.getElementById('loadDraft'),copyEditedBtn=document.getElementById('copyEdited'),downloadEditedBtn=document.getElementById('downloadEdited'),markReviewedBtn=document.getElementById('markReviewed'),reviewStatus=document.getElementById('reviewStatus');
+let reviewed=false;
+fileInput.addEventListener('change',()=>{const f=fileInput.files[0];readBtn.disabled=!f;status.textContent=f?('चुनी गई फ़ाइल: '+f.name):'अभी कोई फ़ाइल नहीं चुनी गई है।';});
+function parseSbv(src){
+ const normalized=src.replace(/^\uFEFF/,'').replace(/\r/g,'').trim();
+ const blocks=normalized.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const captions=[];
+ for(const block of blocks){
+  const lines=block.split('\n');
+  if(lines.length<2||!/^\d{1,2}:\d{2}:\d{2}[.,]\d{3},\d{1,2}:\d{2}:\d{2}[.,]\d{3}$/.test(lines[0].trim())) continue;
+  const text=lines.slice(1).join(' ').replace(/\s+/g,' ').trim();
+  if(text)captions.push(text);
+ }
+ return captions;
+}
+readBtn.addEventListener('click',async()=>{const f=fileInput.files[0];if(!f)return;status.textContent='फ़ाइल पढ़ी जा रही है…';try{const captions=parseSbv(await f.text());if(!captions.length){status.textContent='इस फ़ाइल में मान्य SBV caption blocks नहीं मिले। कृपया SBV फ़ाइल जाँचें।';return;}plainText=captions.join('\n\n');sourceName=f.name.replace(/\.sbv$/i,'')||'captions';out.value=plainText;document.getElementById('blocks').textContent=captions.length;document.getElementById('words').textContent=(plainText.match(/\S+/g)||[]).length;document.getElementById('stats').hidden=false;copyBtn.disabled=downloadBtn.disabled=false;status.textContent='सफलतापूर्वक पढ़ लिया गया। मूल captions का क्रम सुरक्षित रखा गया है।';makeParagraphsBtn.disabled=false;paragraphStatus.textContent='अब प्रारंभिक ब्लॉग अनुच्छेद बनाए जा सकते हैं।';}catch(e){status.textContent='फ़ाइल पढ़ने में त्रुटि: '+e.message;}});
+copyBtn.addEventListener('click',async()=>{await navigator.clipboard.writeText(plainText);status.textContent='पाठ कॉपी हो गया।';});
+downloadBtn.addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([plainText],{type:'text/plain;charset=utf-8'}));a.download=sourceName+'.txt';a.click();URL.revokeObjectURL(a.href);});
+function makeReadableParagraphs(text){
+ const sentences=text.replace(/\s+/g,' ').trim().split(/(?<=[।!?])\s+/u).filter(Boolean);
+ const paras=[];let current='';
+ for(const sentence of sentences){
+  if(current && current.length+1+sentence.length>650){paras.push(current.trim());current='';}
+  current+=(current?' ':'')+sentence;
+ }
+ if(current.trim())paras.push(current.trim());
+ return paras.join('\n\n');
+}
+makeParagraphsBtn.addEventListener('click',()=>{if(!plainText)return;paragraphText=makeReadableParagraphs(plainText);paragraphOut.value=paragraphText;copyParagraphsBtn.disabled=downloadParagraphsBtn.disabled=!paragraphText;paragraphStatus.textContent='प्रारंभिक अनुच्छेद तैयार। मूल पाठ अपरिवर्तित है; कृपया अर्थ और वाक्य-विभाजन की समीक्षा करें।';loadDraftBtn.disabled=false;});
+loadDraftBtn.addEventListener('click',()=>{if(!paragraphText)return;editedDraft.value=paragraphText;copyEditedBtn.disabled=downloadEditedBtn.disabled=markReviewedBtn.disabled=false;reviewed=false;reviewStatus.textContent='संपादन योग्य प्रति तैयार है। बदलाव करने के बाद दोबारा जाँचें।';});
+editedDraft.addEventListener('input',()=>{reviewed=false;reviewStatus.textContent='आपके बदलाव अभी समीक्षा-स्वीकृत नहीं हैं।';});
+copyEditedBtn.addEventListener('click',async()=>{await navigator.clipboard.writeText(editedDraft.value);reviewStatus.textContent='संपादित पाठ कॉपी हो गया।';});
+downloadEditedBtn.addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([editedDraft.value],{type:'text/plain;charset=utf-8'}));a.download=sourceName+'-edited-blog.txt';a.click();URL.revokeObjectURL(a.href);});
+markReviewedBtn.addEventListener('click',()=>{if(!editedDraft.value.trim())return;reviewed=true;reviewStatus.textContent='आपने इस ड्राफ्ट की समीक्षा पूरी बताई है। यह केवल समीक्षा-चिह्न है; वेबसाइट पर प्रकाशन नहीं हुआ है।';});
+copyParagraphsBtn.addEventListener('click',async()=>{await navigator.clipboard.writeText(paragraphText);paragraphStatus.textContent='ब्लॉग अनुच्छेद कॉपी हो गए।';});
+downloadParagraphsBtn.addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([paragraphText],{type:'text/plain;charset=utf-8'}));a.download=sourceName+'-blog-draft.txt';a.click();URL.revokeObjectURL(a.href);});
+
+const aiEndpoint=document.getElementById('aiEndpoint'),aiToken=document.getElementById('aiToken'),runAiBtn=document.getElementById('runAi'),aiDraft=document.getElementById('aiDraft'),aiStatus=document.getElementById('aiStatus'),copyAiBtn=document.getElementById('copyAi'),downloadAiBtn=document.getElementById('downloadAi');
+function makeAiChunks(text,max=2600){const paras=text.split(/\n\s*\n/);const chunks=[];let current='';for(const p of paras){const part=p.trim();if(!part)continue;if(part.length>max){if(current){chunks.push(current);current='';}for(let i=0;i<part.length;i+=max)chunks.push(part.slice(i,i+max));continue;}if(current&&current.length+part.length+2>max){chunks.push(current);current=part;}else current+=(current?'\n\n':'')+part;}if(current)chunks.push(current);return chunks;}
+function updateAiReady(){runAiBtn.disabled=!(paragraphText&&aiEndpoint.value.trim()&&aiToken.value.trim());}
+aiEndpoint.addEventListener('input',updateAiReady);aiToken.addEventListener('input',updateAiReady);
+makeParagraphsBtn.addEventListener('click',updateAiReady);
+runAiBtn.addEventListener('click',async()=>{const base=aiEndpoint.value.trim().replace(/\/$/,'');if(!/^https:\/\//i.test(base)){aiStatus.textContent='कृपया सही HTTPS Worker URL डालें।';return;}if(!paragraphText){aiStatus.textContent='पहले प्रारंभिक अनुच्छेद बनाएँ।';return;}runAiBtn.disabled=true;copyAiBtn.disabled=downloadAiBtn.disabled=true;aiDraft.value='';try{const chunks=makeAiChunks(paragraphText);const results=[];for(let i=0;i<chunks.length;i++){aiStatus.textContent='AI भाषा-सुधार चल रहा है… भाग '+(i+1)+' / '+chunks.length;const res=await fetch(base+'/correct',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Token':aiToken.value.trim()},body:JSON.stringify({text:chunks[i]})});const data=await res.json();if(!res.ok)throw new Error(data.error||('सेवा त्रुटि '+res.status));if(!data.correctedText)throw new Error('AI से खाली परिणाम मिला।');results.push(data.correctedText.trim());aiDraft.value=results.join('\n\n');}copyAiBtn.disabled=downloadAiBtn.disabled=false;aiStatus.textContent='AI सुझाव तैयार। '+chunks.length+' भाग पूरे हुए। इसे मूल पाठ से जाँचें; यह अभी स्वीकृत नहीं है।';}catch(e){aiStatus.textContent='AI सेवा में समस्या: '+e.message+'। पहले Worker URL और OPENAI_API_KEY जाँचें।';}finally{updateAiReady();}});
+copyAiBtn.addEventListener('click',async()=>{await navigator.clipboard.writeText(aiDraft.value);aiStatus.textContent='AI ड्राफ्ट कॉपी हो गया।';});
+downloadAiBtn.addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([aiDraft.value],{type:'text/plain;charset=utf-8'}));a.download=sourceName+'-ai-suggestion.txt';a.click();URL.revokeObjectURL(a.href);});\n</script></body></html>
