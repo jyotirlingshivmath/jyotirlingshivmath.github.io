@@ -1183,57 +1183,185 @@
     <div class="section" id="research-publications">
       <h2>Research Publications | शोध प्रकाशन</h2>
 
-      <div style="
-        background:linear-gradient(145deg,#fffdf6,#f4efe1);
-        border:1px solid #d8c89e;
-        border-left:6px solid #b8860b;
-        border-radius:16px;
-        padding:24px;
-        margin-top:24px;
-        box-shadow:0 5px 18px rgba(0,0,0,.04);
-      ">
-        <p style="font-size:14px; color:#8b6508; font-weight:bold; margin:0 0 8px;">
-          RESEARCH PREPRINT · PUBLISHED 17 DECEMBER 2026
-        </p>
+      <p style="font-size:16px; color:#555; margin-top:16px;">
+        This section presents eight journal research papers, one guided student research contribution,
+        and one separately identified Zenodo preprint. Author names and contribution roles are shown
+        according to the publication details available for each work.
+      </p>
 
-        <h3 style="font-size:25px; line-height:1.45; margin:8px 0 14px; color:#5c4006;">
-          Mahant Trick: A Practical Workflow-Orchestration Method Using GitHub Actions
-        </h3>
+      <style>
+        .research-grid {
+          display:grid;
+          grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+          gap:20px;
+          margin-top:24px;
+        }
+        .research-card {
+          background:linear-gradient(145deg,#fffdf7,#f5f0e4);
+          border:1px solid #ded2b3;
+          border-top:4px solid #b8860b;
+          border-radius:14px;
+          padding:21px;
+          box-shadow:0 5px 16px rgba(0,0,0,.045);
+          min-width:0;
+        }
+        .research-card h3 {
+          color:#5c4006;
+          font-size:19px;
+          line-height:1.45;
+          margin:7px 0 13px;
+        }
+        .research-card p {
+          font-size:15px;
+          line-height:1.65;
+          margin:7px 0;
+          overflow-wrap:anywhere;
+        }
+        .research-year {
+          color:#8b6508;
+          font-size:13px;
+          font-weight:bold;
+          letter-spacing:.3px;
+        }
+        .research-role {
+          display:inline-block;
+          background:#eaf3f2;
+          color:#005858;
+          border:1px solid #c5dddd;
+          border-radius:20px;
+          padding:4px 10px;
+          font-size:12px;
+          font-weight:bold;
+          margin-top:8px;
+        }
+        .research-card a {
+          color:#006666;
+          font-weight:bold;
+          overflow-wrap:anywhere;
+        }
+        .research-note {
+          background:#fdfae7;
+          border-left:5px solid #d4af37;
+          border-radius:10px;
+          padding:16px 19px;
+          margin-top:24px;
+        }
+        .research-note p {
+          font-size:15px;
+          margin:5px 0;
+        }
+        @media(max-width:600px) {
+          .research-card { padding:17px; }
+          .research-card h3 { font-size:18px; }
+        }
+      </style>
 
-        <p>
-          <strong>Author:</strong> Dr. Rajesh Kumar Tiwari “Ranjan”
-        </p>
-        <p>
-          <strong>Affiliation:</strong> Mahant Jyotirling Shivmath Lucknow
-        </p>
-        <p>
-          <strong>Publication platform:</strong> Zenodo · <strong>Resource type:</strong> Preprint · <strong>Version:</strong> v1
-        </p>
-        <p>
-          This research paper presents the Mahant Trick as a practical workflow-orchestration approach using GitHub Actions, describing how a successful upstream workflow can be used as an event source to start a downstream workflow.
-        </p>
+      <div class="research-grid">
 
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;">
-          <a href="https://doi.org/10.5281/zenodo.25315169"
-             target="_blank" rel="noopener noreferrer"
-             style="display:inline-block; background:#006666; color:#fff; text-decoration:none; padding:11px 17px; border-radius:8px; font-size:16px; font-weight:bold;">
-            Read Published Paper (DOI)
-          </a>
-          <a href="https://github.com/jyotirlingshivmath/mahant-trick"
-             target="_blank" rel="noopener noreferrer"
-             style="display:inline-block; background:#8b6508; color:#fff; text-decoration:none; padding:11px 17px; border-radius:8px; font-size:16px; font-weight:bold;">
-            Mahant Trick Repository
-          </a>
-        </div>
+        <article class="research-card">
+          <div class="research-year">2014 · JOURNAL ARTICLE</div>
+          <h3>Computers and Management Science – Its Effect on Global Business Market</h3>
+          <p><strong>Journal:</strong> International Journal of Multidisciplinary Research and Development</p>
+          <p><strong>Details:</strong> Volume 1, Issue 4, pp. 14–18</p>
+          <p><strong>Authors:</strong> Rajesh Kumar Tiwari, Bharat Sah, Ajay Gupta, Vivek Tiwari</p>
+          <span class="research-role">Journal Research Paper</span>
+        </article>
 
-        <p style="font-size:14px; margin:18px 0 0; color:#555;">
-          <strong>All versions DOI:</strong>
-          <a href="https://doi.org/10.5281/zenodo.25315168" target="_blank" rel="noopener noreferrer" style="color:#006666; overflow-wrap:anywhere;">
-            https://doi.org/10.5281/zenodo.25315168
-          </a>
-          <br>
-          <strong>License:</strong> Creative Commons Attribution 4.0 International (CC BY 4.0)
-        </p>
+        <article class="research-card">
+          <div class="research-year">2014 · JOURNAL ARTICLE</div>
+          <h3>Devaluation of Indian Economy with Special Reference to RBI – Its Causes and Impact</h3>
+          <p><strong>Journal:</strong> International Journal of Multidisciplinary Research and Development</p>
+          <p><strong>Details:</strong> Volume 1, Issue 5, pp. 34–47</p>
+          <p><strong>Authors:</strong> Rajesh Kumar Tiwari, Sharad Shukla, Bharat Sah, Kushagra Sah, Asha Tiwari</p>
+          <span class="research-role">Journal Research Paper</span>
+        </article>
+
+        <article class="research-card">
+          <div class="research-year">2014 · JOURNAL ARTICLE</div>
+          <h3>A Comparative Multi-centric Study of Knowledge Dissemination by Library vis-à-vis Role of IT</h3>
+          <p><strong>Journal:</strong> International Journal of Multidisciplinary Research and Development</p>
+          <p><strong>Details:</strong> Volume 1, Issue 7, pp. 370–376</p>
+          <p><strong>Authors:</strong> Rajesh Kumar Tiwari, Bharat Sah, and co-authors as listed in the journal record</p>
+          <span class="research-role">Journal Research Paper</span>
+        </article>
+
+        <article class="research-card">
+          <div class="research-year">2015 · JOURNAL ARTICLE</div>
+          <h3>Assessment of Change in Knowledge and Attitude Towards Evidence-Based Practice About Hospital Practices of Nursing Personnel Through a Training Workshop</h3>
+          <p><strong>Journal:</strong> International Journal of Multidisciplinary Research and Development</p>
+          <p><strong>Details:</strong> Volume 2, Issue 9, pp. 91–96</p>
+          <p><strong>Authors:</strong> Rajesh Kumar Tiwari, P. Kumar, Leela Masih, Siddharth Rao PS, Hem Chandra</p>
+          <p><strong>Institutional context:</strong> SGPGI / Department of Hospital Administration</p>
+          <span class="research-role">Journal Research Paper</span>
+        </article>
+
+        <article class="research-card">
+          <div class="research-year">2015 · JOURNAL ARTICLE</div>
+          <h3>Teleconferencing, an Important Tool of Information Technology, Its Use in Medical Education: A Review</h3>
+          <p><strong>Journal:</strong> International Journal of Multidisciplinary Research and Modern Education</p>
+          <p><strong>Details:</strong> Volume 1, Issue 1, pp. 276–287</p>
+          <p><strong>Authors:</strong> Rajesh Kumar Tiwari, Ajay Gupta, Vivek Tiwari</p>
+          <span class="research-role">Review Article</span>
+        </article>
+
+        <article class="research-card">
+          <div class="research-year">2017 · JOURNAL ARTICLE</div>
+          <h3>Management and Prevention of Historic Monuments with Respect to Environmental Issues in India</h3>
+          <p><strong>Journal:</strong> International Journal of Advanced Research and Development</p>
+          <p><strong>Details:</strong> Volume 2, Issue 6, pp. 36–44</p>
+          <p><strong>Authors:</strong> Rajesh Kumar Tiwari, Pawan Kumar Verma, Ghanshyam Chaurasia, Hem Chandra</p>
+          <span class="research-role">Journal Research Paper</span>
+        </article>
+
+        <article class="research-card">
+          <div class="research-year">2017 · JOURNAL ARTICLE</div>
+          <h3>A Study on Efficiency Augmentation of RTI Operations Applying Information System Tool with Modern Technology in a Tertiary Care Institute</h3>
+          <p><strong>Journal:</strong> International Journal of Academic Research and Development</p>
+          <p><strong>Details:</strong> Volume 2, Issue 5, September 2017, pp. 751–758</p>
+          <p><strong>Authors:</strong> Rajesh Kumar Tiwari, Siddharth Rao PS, Hem Chandra, Pawan Kumar Verma</p>
+          <span class="research-role">Journal Research Paper</span>
+        </article>
+
+        <article class="research-card">
+          <div class="research-year">2018 · JOURNAL ARTICLE</div>
+          <h3>Real Time Streaming Algorithms for Recognition of Pathogens Using Nanopore Technology</h3>
+          <p><strong>Journal:</strong> International Journal of Creative Research Thoughts (IJCRT)</p>
+          <p><strong>Details:</strong> Volume 6, Issue 2, April 2018, pp. 146–162</p>
+          <p><strong>Paper ID:</strong> IJCRT1872426</p>
+          <p><strong>Authors:</strong> Ghanshyam Chaurasia, Sarita Soni, Dr. Rajesh Kumar Tiwari</p>
+          <span class="research-role">Journal Research Paper</span>
+        </article>
+
+        <article class="research-card">
+          <div class="research-year">2017 · GUIDED STUDENT RESEARCH</div>
+          <h3>Digitization of Waste Management System</h3>
+          <p><strong>Journal:</strong> IJRASET (International Journal for Research in Applied Science &amp; Engineering Technology)</p>
+          <p><strong>Authors:</strong> Ghanshyam Chaurasia, Sweeti Sah, Aman Verma</p>
+          <p><strong>Contribution:</strong> Rajesh Kumar Tiwari — Guide</p>
+          <span class="research-role">Student Research · Guide Contribution</span>
+        </article>
+
+        <article class="research-card" style="border-top-color:#006666;">
+          <div class="research-year">2026 · ZENODO PREPRINT · VERSION v1</div>
+          <h3>Mahant Trick: A Practical Workflow-Orchestration Method Using GitHub Actions</h3>
+          <p><strong>Author:</strong> Dr. Rajesh Kumar Tiwari “Ranjan”</p>
+          <p><strong>Affiliation:</strong> Mahant Jyotirling Shivmath Lucknow</p>
+          <p><strong>Published:</strong> 17 December 2026</p>
+          <p>
+            This preprint presents Mahant Trick as a practical workflow-orchestration approach using GitHub Actions, in which a successful upstream workflow can act as an event source for a downstream workflow.
+          </p>
+          <p><strong>DOI:</strong> <a href="https://doi.org/10.5281/zenodo.25315169" target="_blank" rel="noopener noreferrer">10.5281/zenodo.25315169</a></p>
+          <p><strong>All versions DOI:</strong> <a href="https://doi.org/10.5281/zenodo.25315168" target="_blank" rel="noopener noreferrer">10.5281/zenodo.25315168</a></p>
+          <p><strong>License:</strong> Creative Commons Attribution 4.0 International (CC BY 4.0)</p>
+          <p><a href="https://github.com/jyotirlingshivmath/mahant-trick" target="_blank" rel="noopener noreferrer">Mahant Trick GitHub Repository</a></p>
+          <span class="research-role">Preprint · Not presented as peer-reviewed</span>
+        </article>
+
+      </div>
+
+      <div class="research-note">
+        <p><strong>Publication classification:</strong> 8 journal research papers, 1 guided student research contribution, and 1 Zenodo preprint.</p>
+        <p>Bibliographic details are displayed as supplied/recorded. The guided student paper is identified separately so that the guide role is not confused with paper authorship. The Mahant Trick record is identified as a preprint, not as a peer-reviewed journal article.</p>
       </div>
     </div>
     <!-- END RESEARCH PUBLICATIONS SECTION -->
