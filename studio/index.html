@@ -4,7 +4,7 @@
 <style>
 :root{color-scheme:dark;--bg:#111722;--panel:#1a2432;--panel2:#202e40;--line:#34465c;--ink:#edf3fb;--muted:#a9b7c9;--gold:#e7bb64;--green:#7dd3a6;--red:#f49a9a;--blue:#93c5fd}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}header{padding:24px max(20px,calc((100vw - 1180px)/2));background:linear-gradient(120deg,#1b2b40,#111722);border-bottom:1px solid var(--line)}header h1{margin:0 0 4px;font-size:25px;color:var(--gold)}header p{margin:0;color:var(--muted)}main{max-width:1180px;margin:22px auto;padding:0 18px 50px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:14px 0 8px;color:var(--gold)}label{display:block;color:var(--muted);font-size:13px;margin:0 0 5px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:#0e1621;color:var(--ink);padding:10px 11px;font:inherit}input[type=checkbox]{width:auto;accent-color:#d7ad5b}textarea{min-height:94px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.wide{grid-column:1/-1}button{border:0;border-radius:8px;background:#d1a64e;color:#151923;font-weight:700;padding:10px 15px;cursor:pointer;margin:8px 6px 0 0}button.secondary{background:#354961;color:var(--ink)}button:disabled{opacity:.48;cursor:not-allowed}.status{padding:11px 12px;border-radius:8px;background:#101a26;border:1px solid var(--line);margin-top:10px;color:var(--muted);white-space:pre-wrap}.status.ok{border-color:#3b8063;color:var(--green)}.status.err{border-color:#85484e;color:var(--red)}.hint{color:var(--muted);font-size:13px}.tick{display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:var(--ink)}.preview{max-width:100%;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;margin-top:12px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#293c50;color:var(--blue);font-size:12px}a{color:var(--blue)}.asset{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:9px 0}.hidden{display:none!important}.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header{padding:20px}}
-</style><!-- Mobile-first workflow: schedule in YouTube app, then update this existing broadcast from Creator Studio. -->
+</style><!-- Mobile-first workflow: schedule in YouTube app, then update this existing broadcast from Creator Studio. Per-request status files report description retries and preserve approved assets. -->
 </head><body>
 <header><h1>Jyotirling Creator Studio</h1><p>एक स्वतंत्र नियंत्रण केंद्र — YouTube Live, Thumbnails, Shorts और Facebook Reels</p></header>
 <main>
@@ -128,6 +128,13 @@ async function waitRun(file,after,statusId,timeout=240000,singleCheck=false){
       "\n\nRun #"+run.run_number+" | "+run.html_url;
     }
    }catch(e){detail="Workflow चल रहा है। सभी चरणों की जानकारी लेने में अस्थायी समस्या है।\n"+run.html_url;}
+   if(file==="schedule-custom-live.yml"&&activePreview?.request_id){
+    try{
+     const liveState=await readLiveRequestStatus(activePreview.request_id);
+     detail+="\\n\\nCreator Studio: "+(liveState.message||liveState.status||"स्थिति अपडेट हो रही है।");
+     if(liveState.attempt)detail+=" ("+liveState.attempt+"/3 प्रयास)";
+    }catch(_){}
+   }
    if(detail!==lastMessage){status(statusId,detail);lastMessage=detail;}
    if(singleCheck)return run;
    if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}
@@ -158,26 +165,48 @@ async function previewFile(path){
  const raw=atob(encoded.replace(/\s/g,"")),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  return URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
 }
+async function readLiveRequestStatus(requestId){
+ const path="studio/generated-thumbnails/"+requestId+".status.json";
+ const response=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);
+ const raw=atob((response.content||"").replace(/\s/g,""));
+ const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
 async function resumeExistingPreview(){
  try{
   $("resumePreview").disabled=true;
   status("thumbStatus","सबसे नया पूरा Preview खोजा जा रहा है…");
   const directory=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails");
   if(!Array.isArray(directory))throw new Error("Generated Preview सूची उपलब्ध नहीं है।");
-  const candidates=directory
-   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name))
-   .sort((a,b)=>b.name.localeCompare(a.name));
-  if(!candidates.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
+  const metadataFiles=directory
+   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name));
+  if(!metadataFiles.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
+  const decodeJsonFile=response=>{
+   const raw=atob((response.content||"").replace(/\s/g,""));
+   const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+   return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  const ranked=[];
+  for(const candidate of metadataFiles){
+   try{
+    const metadataResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name);
+    const metadataData=decodeJsonFile(metadataResponse);
+    const createdAt=Date.parse(metadataData.created_at||metadataData.request?.created_at||"");
+    if(Number.isFinite(createdAt))ranked.push({candidate,metadataResponse,createdAt});
+   }catch(_){continue;}
+  }
+  ranked.sort((a,b)=>b.createdAt-a.createdAt||b.candidate.name.localeCompare(a.candidate.name));
+  if(!ranked.length)throw new Error("Preview Metadata में वास्तविक created_at समय नहीं मिला।");
   let id="",original=null,metaResponse=null;
-  for(const candidate of candidates){
+  for(const rankedItem of ranked){
+   const candidate=rankedItem.candidate;
    const candidateId=candidate.name.slice(0,-".metadata.json".length);
    try{
     const pair=await Promise.all([
      api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".json"),
-     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name),
      api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".png")
     ]);
-    id=candidateId;original=pair[0];metaResponse=pair[1];break;
+    id=candidateId;original=pair[0];metaResponse=rankedItem.metadataResponse;break;
    }catch(_){continue;}
   }
   if(!id)throw new Error("सबसे नया कोई पूर्ण Preview (JSON और Thumbnail सहित) नहीं मिला।");
@@ -185,7 +214,7 @@ async function resumeExistingPreview(){
   const decodeFile=async response=>{
    let encoded=response.content;
    if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+response.sha);encoded=blob.content;}
-   const raw=atob(encoded.replace(/\\s/g,""));
+   const raw=atob(encoded.replace(/\s/g,""));
    const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
    return JSON.parse(new TextDecoder().decode(bytes));
   };
@@ -223,6 +252,21 @@ async function resumeExistingPreview(){
   $("approveThumb").checked=false;
   $("scheduleLive").disabled=true;
   status("thumbStatus","सबसे नया Preview restore हो गया। Thumbnail और Programme जाँचें, approval दें और Broadcast ID डालकर आगे बढ़ें।","ok");
+   try{
+    const liveState=await readLiveRequestStatus(id);
+    if(liveState.status==="description_failed"){
+     $("scheduleLive").textContent="Retry Description (3 attempts)";
+     status("liveStatus","✓ Thumbnail तैयार है।\n✓ SEO Title तैयार है।\n✓ Tiny Title तैयार है।\n✕ Description अभी तैयार नहीं हो पाया।\n\nतीन प्रयास पूरे हो गए हैं। Thumbnail और Titles सुरक्षित हैं। Thumbnail approval दें और नीचे Retry Description दबाएँ; केवल Description फिर से बनाने के लिए 3 प्रयास होंगे।","err");
+    }else if(liveState.status==="completed"){
+     $("scheduleLive").textContent="Already completed";
+     liveRunSubmitted=true;
+     $("scheduleLive").disabled=true;
+     status("liveStatus",liveState.message||"YouTube Live update पूरा हो चुका है।","ok");
+    }else{
+     status("liveStatus",liveState.message||"इस Preview की पिछली प्रक्रिया की स्थिति उपलब्ध है।");
+    }
+   }catch(_){}
+
  }catch(e){status("thumbStatus",e.message,"err");}
  finally{$("resumePreview").disabled=false;}
 }
@@ -235,7 +279,7 @@ async function makeThumbnail(){
   const run=await waitRun("create-thumbnail.yml",started,"thumbStatus");
   const manifestPath="studio/generated-thumbnails/"+x.request_id+".metadata.json";
   const manifestResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+manifestPath);
-  const raw=atob(manifestResponse.content.replace(/\\s/g,""));
+  const raw=atob(manifestResponse.content.replace(/\s/g,""));
   const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
   const manifest=JSON.parse(new TextDecoder().decode(bytes));
   const options=manifest.title_options||[], tinyOptions=manifest.tiny_title_options||[];
@@ -298,12 +342,36 @@ async function scheduleLive(){
   if(!activePreview.tiny_title)throw new Error("पहले Tiny Title चुनें।");
   for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","shiv_pdf_start_page","shiv_pdf_end_page","khanda_name","section_index","date","time","playlist_id"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
-  $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
   if(!activePreview.selectedTitle||!activePreview.title_options.includes(activePreview.selectedTitle))throw new Error("तीन SEO विकल्पों में से एक Title चुनें।");
-   await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId,selected_title:activePreview.selectedTitle});
-  liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
-  status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
- }catch(e){const msg=String(e?.message||e);if(/^Workflow failed \((?:failure|cancelled)\)\./.test(msg)){liveRunSubmitted=false;status("liveStatus",msg+"\nयह प्रयास असफल/रद्द होकर रुका। उसी Preview से सुरक्षित रूप से पुनः प्रयास किया जा सकता है।","err");}else{status("liveStatus",msg,"err");}$("scheduleLive").disabled=false;}
+  $("scheduleLive").disabled=true;
+  $("scheduleLive").textContent="Processing…";
+  const started=Date.now();
+  status("liveStatus","Approval प्राप्त। GitHub को अनुरोध भेजा गया है; अब Description के 3 प्रयास और Broadcast update की वास्तविक स्थिति जाँची जा रही है…");
+  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId,selected_title:activePreview.selectedTitle});
+  liveRunSubmitted=true;
+  const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",1500000);
+  const finalState=await readLiveRequestStatus(x.request_id);
+  if(finalState.status!=="completed")throw new Error("YouTube update की अंतिम स्थिति अभी पुष्टि नहीं हुई; GitHub Actions में जाँचें।");
+  status("liveStatus","✓ Thumbnail तैयार और upload हो गया।\n✓ SEO Title और Tiny Title सुरक्षित रहे।\n✓ Hindi/English Description तैयार और YouTube Broadcast में अपडेट हुआ।\n✓ Live update प्रक्रिया पूरी।\n"+run.html_url,"ok");
+  $("scheduleLive").textContent="Completed";
+  $("scheduleLive").disabled=true;
+ }catch(e){
+  const msg=String(e?.message||e);
+  let requestState=null;
+  try{requestState=await readLiveRequestStatus(activePreview?.request_id||"");}catch(_){}
+  liveRunSubmitted=false;
+  if(requestState?.status==="description_failed"){
+   $("scheduleLive").textContent="Retry Description (3 attempts)";
+   status("liveStatus","✓ Thumbnail तैयार है।\n✓ SEO Title तैयार है।\n✓ Tiny Title तैयार है।\n✕ Description तीन प्रयासों के बाद भी तैयार नहीं हो पाया।\n\nआप इसी Preview से दोबारा प्रयास शुरू कर सकते हैं। नीचे Retry Description दबाएँ। पहले से तैयार Thumbnail और Titles दोबारा नहीं बनेंगे।\n\n"+(requestState.message||""),"err");
+  }else if(/^Workflow failed \((?:failure|cancelled)\)\./.test(msg)){
+   $("scheduleLive").textContent="Retry same approved Preview";
+   status("liveStatus","Workflow असफल/रद्द हुआ। Thumbnail, SEO Title और Tiny Title सुरक्षित हैं; Description/Broadcast के चरण की स्थिति GitHub Actions logs में देखें। इसी approved Preview से पुनः प्रयास कर सकते हैं।\n"+msg,"err");
+  }else{
+   $("scheduleLive").textContent="Retry same approved Preview";
+   status("liveStatus",msg,"err");
+  }
+  $("scheduleLive").disabled=false;
+ }
 }
 async function runAction(file,inputs,id,label){
  try{const started=Date.now();status(id,label+" workflow भेजा जा रहा है…");await dispatch(file,inputs);const run=await waitRun(file,started,id,300000);status(id,label+" सफल।\n"+run.html_url,"ok");}
